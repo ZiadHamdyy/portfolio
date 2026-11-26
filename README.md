@@ -1,11 +1,134 @@
 # portfolio
 
 My portfolio as a terminal. The page is a shell that looks like my own setup
-(Ghostty, zsh, oh-my-zsh with the pixegami-agnoster prompt): type a command to
-see part of my CV, or `help` to list them all.
+(Ghostty, zsh, oh-my-zsh with the pixegami-agnoster prompt). You type a
+command and press Enter to see part of the CV.
+
+On first load the terminal types `neofetch` by itself and prints a welcome
+card. From there, `help` lists every command, or start with `about`,
+`experience` or `projects`.
+
+Anything drawn in green is a command you can click instead of typing. On a
+phone, a row of the same commands sits under the window.
 
 Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4.
 No backend, no Docker: the page is fully static.
+
+## Using the terminal
+
+The prompt is two lines. The first is the directory you are in, written as
+`~/portfolio` at the start. The second is the user, the git branch, and the
+input. A failed command turns the next prompt red.
+
+Type and press Enter. An empty line does nothing. Only one command runs at a
+time: `&&`, `|` and `;` are rejected. A name the shell does not know prints
+`zsh: command not found`.
+
+While you type, the rest of a known command appears in grey. Press the Right
+arrow or End to accept it. Tab completes the command, and after that the
+argument (`projects ` completes to a project name, `open ` to a link, `cd `
+and `cat ` to a path). If several matches exist, Tab lists them. Up and Down
+walk through commands you have already run.
+
+| Key | What it does |
+| --- | --- |
+| Enter | run the line |
+| Tab | complete the command or its argument |
+| Right arrow, End | accept the grey suggestion |
+| Up, Down | previous and next command from history |
+| Ctrl+L | clear the screen, same as `clear` |
+| Ctrl+C | cancel the line you are typing |
+| Ctrl+U | delete the whole line |
+| Ctrl+K | delete from the cursor to the end |
+| Ctrl+A | move to the start of the line |
+| Ctrl+E | move to the end, accepting the grey suggestion |
+| Escape, then Tab | leave the terminal so Tab moves focus instead of completing |
+
+`theme` remembers your choice in the browser. `history` does too.
+
+## Commands
+
+`help` prints this list inside the terminal. Square brackets mean the
+argument is optional. Angle brackets mean it is required.
+
+### About me
+
+| Command | What it does |
+| --- | --- |
+| `about` | A short introduction: who I am and what I work on. `whoami` is the same command. |
+| `experience` | Each role as a timeline, with what I shipped. |
+| `projects` | Every project, as a card with its link and technologies. |
+| `projects <name>` | One project. Names: `create-auth`, `graph-visualizer`. |
+| `skills` | Languages, frameworks and tools, grouped and shown as chips. |
+| `education` | Degrees and programs. |
+| `certifications` | Certificates, with the issuer and date. |
+| `volunteering` | Community work. |
+| `contact` | Email, LinkedIn, GitHub and LeetCode. |
+| `resume` | Downloads the CV as `Ziad_Hamdy_Abdelhady_Resume.pdf`. |
+| `open <target>` | Opens a link in a new tab. Targets: `github`, `linkedin`, `leetcode`, `stockpro`. |
+
+### This shell
+
+| Command | What it does |
+| --- | --- |
+| `help` | Lists the commands above, plus the keys. |
+| `theme` | Lists the color themes and marks the active one. |
+| `theme <name>` | Switches the whole site. Names: `ghostty` (the default), `tokyo-night`, `catppuccin`, `gruvbox`. |
+| `neofetch` | The welcome card again: initials, a short fact sheet and the color palette. |
+| `history` | Commands you have run in this browser, numbered. |
+| `history -c` | Forgets that list. |
+| `clear` | Clears the screen. |
+
+### Files
+
+The shell has a small read-only directory, so the path on the prompt is real.
+You start in `~/portfolio`. Typing a directory name on its own, such as
+`projects`, changes into it.
+
+| Command | What it does |
+| --- | --- |
+| `ls` | Lists the current directory. |
+| `ls -l` | The same list with permissions, size and date. `ll` is a shortcut for this. |
+| `ls -a` | Includes hidden names, such as `.git`. |
+| `ls -la` | Both of the above. `la` is a shortcut for this. |
+| `ls <path>` | Lists a file or another directory. |
+| `cd` | Goes back to the home directory. |
+| `cd <dir>` | Changes directory. `cd -` returns to the previous one and prints where it landed. `cd ..` goes up. |
+| `cat <file>` | Prints a file. `cat README.md` is the short guide, and `cat about.md` is the same text as `about`. |
+| `pwd` | Prints the current directory. |
+
+What you can open:
+
+```
+~/portfolio
+├── README.md
+├── about.md
+├── skills.md
+├── education.md
+├── certifications.md
+├── volunteering.md
+├── contact.md
+├── resume.pdf          cat tells you to run `resume` to download it
+├── experience/
+│   ├── sywa-ai.md
+│   └── stockpro.md
+└── projects/
+    ├── create-auth.md
+    └── graph-visualizer.md
+```
+
+`ls -a` also shows `.git`, and `cat .git/HEAD` prints the branch.
+
+### Not listed by help
+
+These answer the commands people try in a real shell. They change nothing.
+
+| Command | What it does |
+| --- | --- |
+| `sudo <command>` | Refuses. You are not in the sudoers file. |
+| `vim`, `vi`, `nvim` | Declines to open an editor inside the browser. |
+| `rm <file>` | Refuses. The files are read-only. |
+| `npx ziad-create-auth` | Describes the Create-Auth project. Any other package name is rejected. |
 
 ## Run it
 
@@ -22,21 +145,6 @@ pnpm dev        # http://localhost:3000
 | `pnpm lint`         | ESLint                                               |
 | `pnpm test`         | unit tests for the shell logic (Vitest)              |
 | `pnpm build:resume` | rebuild `public/resume.pdf` from the LaTeX source    |
-
-## Commands
-
-| About me                                  | This shell                 | Files                     |
-| ----------------------------------------- | -------------------------- | ------------------------- |
-| `about` (`whoami`)                        | `help`                     | `ls [-la] [path]`         |
-| `experience`                              | `theme [name]`             | `cd [dir]`                |
-| `projects [name]`                         | `neofetch`                 | `cat <file>`              |
-| `skills`, `education`                     | `history [-c]`             | `pwd`                     |
-| `certifications`, `volunteering`          | `clear`                    |                           |
-| `contact`, `resume`, `open <target>`      |                            |                           |
-
-Keys work as they do in zsh: Tab completes, Up and Down walk through history,
-Right Arrow accepts the grey suggestion, Ctrl+L clears, Ctrl+C cancels the line.
-Themes: `ghostty` (default), `tokyo-night`, `catppuccin`, `gruvbox`.
 
 ## Change the content
 
