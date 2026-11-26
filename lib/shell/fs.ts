@@ -1,3 +1,4 @@
+import { captureDirectory, plantedHistory, plantedZshrc } from "../capture/trail";
 import type { Output } from "../commands/types";
 import { resume } from "../resume";
 
@@ -18,12 +19,16 @@ export interface FsFile {
   size: number;
   /** What `cat` prints. */
   outputs: Output[];
+  /** Present on disk, but `ls` and tab completion will not reveal the name. */
+  unlisted?: boolean;
 }
 
 export interface FsDir {
   type: "dir";
   name: string;
   children: FsNode[];
+  /** Present on disk, but `ls` and tab completion will not reveal the name. */
+  unlisted?: boolean;
 }
 
 export type FsNode = FsFile | FsDir;
@@ -57,10 +62,11 @@ const repo = dir("portfolio", [
   dir(".git", [
     file("HEAD", [{ kind: "text", lines: [`ref: refs/heads/${BRANCH}`] }], BRANCH),
   ]),
+  captureDirectory(),
   file("README.md", [readme], readme),
   file("about.md", [{ kind: "about" }], [resume.name, resume.title, resume.summary]),
   file("certifications.md", [{ kind: "certifications" }], resume.certifications),
-  file("contact.md", [{ kind: "contact" }], [resume.email, resume.links]),
+  file("contact.md", [{ kind: "contact" }], [resume.phone, resume.email, resume.links]),
   file("education.md", [{ kind: "education" }], resume.education),
   dir(
     "experience",
@@ -78,7 +84,7 @@ const repo = dir("portfolio", [
     type: "file",
     name: "resume.pdf",
     // Size of public/resume.pdf in bytes. Only `ls -l` shows it.
-    size: 22_303,
+    size: 22_371,
     outputs: [
       {
         kind: "text",
@@ -89,9 +95,27 @@ const repo = dir("portfolio", [
   },
   file("skills.md", [{ kind: "skills" }], resume.skills),
   file("volunteering.md", [{ kind: "volunteering" }], resume.volunteering),
+  plantedZshrc(),
 ]);
 
-const root = dir("", [dir("Users", [dir(USER, [repo])])]);
+/** A joke dotfile in the home directory. The portfolio's own `.zshrc` is a different file. */
+const HOME_ZSHRC = [
+  "# copied from the machine this prompt was drawn from",
+  "alias ll='ls -l'",
+  "alias la='ls -la'",
+  "",
+  "# the green branch is the pixegami-agnoster prompt",
+  "# :q will not close this tab either",
+];
+
+const homeZshrc: FsFile = {
+  type: "file",
+  name: ".zshrc",
+  size: HOME_ZSHRC.join("\n").length,
+  outputs: [{ kind: "text", lines: HOME_ZSHRC }],
+};
+
+const root = dir("", [dir("Users", [dir(USER, [plantedHistory(), homeZshrc, repo])])]);
 
 /** Turns what the visitor typed into a normalized absolute path. */
 export function resolvePath(cwd: string, input: string): string {
@@ -157,6 +181,7 @@ export function completePath(cwd: string, partial: string, dirsOnly = false): st
   if (!parent || parent.type !== "dir") return [];
 
   return sortNodes(parent.children)
+    .filter((node) => !node.unlisted)
     .filter((node) => node.name.startsWith(prefix))
     .filter((node) => prefix.startsWith(".") || !node.name.startsWith("."))
     .filter((node) => !dirsOnly || node.type === "dir")

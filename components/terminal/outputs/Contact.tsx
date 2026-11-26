@@ -6,6 +6,12 @@ export function Contact() {
     <div className="reveal pt-[0.2em]">
       <dl className="space-y-[0.3em]">
         <div className="grid gap-x-[2ch] sm:grid-cols-[10ch_1fr]">
+          <dt className="text-ansi-cyan">phone</dt>
+          <dd>
+            <ExternalLink href={`tel:${resume.phone}`}>{resume.phone}</ExternalLink>
+          </dd>
+        </div>
+        <div className="grid gap-x-[2ch] sm:grid-cols-[10ch_1fr]">
           <dt className="text-ansi-cyan">email</dt>
           <dd>
             <ExternalLink href={`mailto:${resume.email}`}>{resume.email}</ExternalLink>

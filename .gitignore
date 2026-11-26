@@ -40,5 +40,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# The LaTeX source still contains a phone number. The public PDF is public/resume.pdf.
+# LaTeX source stays local. The published PDF is public/resume.pdf.
 /resume_ziad_hamdy_abdelhady.tex

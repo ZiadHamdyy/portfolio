@@ -16,7 +16,7 @@ export function OgCard() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#14161b",
+          background: "#07090e",
           color: "#ffffff",
           padding: "72px",
           fontFamily: "monospace",

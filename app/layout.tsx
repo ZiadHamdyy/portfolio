@@ -74,7 +74,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "dark",
-  themeColor: "#14161b",
+  themeColor: "#07090e",
   // Shrink the layout when the on-screen keyboard opens so the prompt stays visible.
   interactiveWidget: "resizes-content",
 };

@@ -99,9 +99,9 @@ export function Logo() {
           x2={WIDTH}
           y2={HEIGHT}
         >
-          <stop offset="0" style={{ stopColor: "var(--ansi-blue)" }} />
-          <stop offset="0.55" style={{ stopColor: "var(--ansi-magenta)" }} />
-          <stop offset="1" style={{ stopColor: "var(--ansi-cyan)" }} />
+          <stop offset="0" style={{ stopColor: "var(--space-blue)" }} />
+          <stop offset="0.55" style={{ stopColor: "var(--space-magenta)" }} />
+          <stop offset="1" style={{ stopColor: "var(--space-cyan)" }} />
         </linearGradient>
       </defs>
       <path d={blocks} fill={`url(#${gradient})`} shapeRendering="crispEdges" />

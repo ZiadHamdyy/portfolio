@@ -63,7 +63,7 @@ argument is optional. Angle brackets mean it is required.
 | `education` | Degrees and programs. |
 | `certifications` | Certificates, with the issuer and date. |
 | `volunteering` | Community work. |
-| `contact` | Email, LinkedIn, GitHub and LeetCode. |
+| `contact` | Phone, email, LinkedIn, GitHub and LeetCode. |
 | `resume` | Downloads the CV as `Ziad_Hamdy_Abdelhady_Resume.pdf`. |
 | `open <target>` | Opens a link in a new tab. Targets: `github`, `linkedin`, `leetcode`, `stockpro`. |
 
@@ -129,6 +129,19 @@ These answer the commands people try in a real shell. They change nothing.
 | `vim`, `vi`, `nvim` | Declines to open an editor inside the browser. |
 | `rm <file>` | Refuses. The files are read-only. |
 | `npx ziad-create-auth` | Describes the Create-Auth project. Any other package name is rejected. |
+| `exit`, `logout`, `:q` | Refuses to close the tab. |
+| `ssh <host>` | Refuses. There is no network. A GitHub host points at `open github`. |
+| `docker ps` | Prints an empty container list. |
+| `docker compose` | Refuses. The page is static and has no compose file. |
+| `git status` | Prints a clean tree on `main`. |
+| `git commit`, `git push` | Refuse. The tree is read-only, and the page is already public. |
+| `cat ~/.zshrc` | A short zshrc in the home directory. `cd ..` then `ls -a` shows it. |
+| `base64 -d <file>` | Decodes a base64 file in this shell. |
+| `rot13 <file>` | Rotates the letters in a file by 13. |
+| `hex -d <file>` | Decodes a hex file in this shell. |
+| `capture <code>` | Opens something that `cat` will not. The code is not written down here. |
+
+`git log` and `git show` are part of a challenge, and so is the `.zshrc` inside `~/portfolio`. That file is unlisted. The home `~/.zshrc` is the joke above. The full text of every egg is in `EASTER_EGGS.md`.
 
 ## Run it
 
@@ -166,13 +179,12 @@ brew install tectonic   # once
 pnpm build:resume
 ```
 
-The script compiles a temporary copy of the `.tex` with the phone number
-removed, and refuses to write the PDF if a phone number is still present. The
-site itself never contains the number.
+The script compiles `resume_ziad_hamdy_abdelhady.tex` into `public/resume.pdf`,
+including the phone number.
 
-`resume_ziad_hamdy_abdelhady.tex` stays on your machine. It is gitignored
-because it still contains the phone number, so a clone of the repository
-cannot rebuild the PDF until you put that file back next to this README.
+`resume_ziad_hamdy_abdelhady.tex` stays on your machine. It is gitignored, so a
+clone of the repository cannot rebuild the PDF until you put that file back
+next to this README.
 
 ## Deploy
 

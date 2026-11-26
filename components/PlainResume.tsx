@@ -21,6 +21,9 @@ export function PlainResume() {
         <h2 id="plain-title" className="plain-title">{resume.name}</h2>
         <p className="text-ansi-blue">{resume.title}</p>
         <p className="mt-2 flex flex-wrap gap-x-4">
+          <a className="link" href={`tel:${resume.phone}`}>
+            {resume.phone}
+          </a>
           <a className="link" href={`mailto:${resume.email}`}>
             {resume.email}
           </a>

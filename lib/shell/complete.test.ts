@@ -41,7 +41,7 @@ describe("complete", () => {
       "experience/sywa-ai.md",
     ]);
     expect(candidates("ls ")).not.toContain(".git/");
-    expect(candidates("ls .")).toEqual([".git/"]);
+    expect(candidates("ls .")).toEqual([".capture/", ".git/"]);
   });
 
   it("offers only directories to cd", () => {
@@ -65,29 +65,82 @@ describe("complete", () => {
 
 describe("applyCompletion", () => {
   it("fills in a single match and adds a space", () => {
-    expect(tab("exp")).toEqual({ value: "experience ", cursor: 11, choices: [] });
+    expect(tab("exp")).toEqual({
+      value: "experience ",
+      cursor: 11,
+      choices: [],
+      selected: -1,
+      menu: null,
+    });
   });
 
   it("leaves a completed directory open for the next path part", () => {
-    expect(tab("cd pro")).toEqual({ value: "cd projects/", cursor: 12, choices: [] });
+    expect(tab("cd pro")).toEqual({
+      value: "cd projects/",
+      cursor: 12,
+      choices: [],
+      selected: -1,
+      menu: null,
+    });
   });
 
-  it("fills in as far as several matches agree, then lists them", () => {
-    expect(tab("cat experience/s")).toEqual({
+  it("fills in the shared prefix and lists the matches", () => {
+    expect(tab("cat experience/")).toMatchObject({
       value: "cat experience/s",
       cursor: 16,
+      selected: -1,
       choices: ["experience/stockpro.md", "experience/sywa-ai.md"],
     });
     expect(tab("cat ed")).toMatchObject({ value: "cat education.md " });
     expect(tab("co")).toMatchObject({ value: "contact " });
-    expect(tab("c")).toMatchObject({ value: "c", choices: expect.arrayContaining(["cd", "cat"]) });
+    expect(tab("c")).toMatchObject({
+      value: "c",
+      selected: -1,
+      choices: ["certifications", "contact", "clear", "cd", "cat"],
+    });
   });
 
-  it("keeps the text after the cursor", () => {
+  it("walks forward through the matches and wraps", () => {
+    const listed = tab("c");
+    const names = ["certifications", "contact", "clear", "cd", "cat"];
+    expect(listed?.choices).toEqual(names);
+
+    let current = listed;
+    names.forEach((name, index) => {
+      current = applyCompletion(current!.value, current!.cursor, REPO, 1, current!.menu);
+      expect(current).toMatchObject({ value: `${name} `, selected: index });
+    });
+
+    const wrapped = applyCompletion(current!.value, current!.cursor, REPO, 1, current!.menu);
+    expect(wrapped).toMatchObject({ value: "certifications ", selected: 0 });
+  });
+
+  it("walks backward, starting at the last match", () => {
+    const listed = tab("cat experience/");
+    const back = applyCompletion(listed!.value, listed!.cursor, REPO, -1, listed!.menu);
+    expect(back).toMatchObject({ value: "cat experience/sywa-ai.md ", selected: 1 });
+
+    const forward = applyCompletion(back!.value, back!.cursor, REPO, 1, back!.menu);
+    expect(forward).toMatchObject({ value: "cat experience/stockpro.md ", selected: 0 });
+
+    // Shift+Tab with no list open yet also starts at the last match.
+    expect(applyCompletion("c", 1, REPO, -1)).toMatchObject({ value: "cat ", selected: 4 });
+  });
+
+  it("keeps the text after the cursor while cycling", () => {
     expect(applyCompletion("proj create-auth", 4, REPO)).toEqual({
       value: "projects create-auth",
       cursor: 8,
       choices: [],
+      selected: -1,
+      menu: null,
+    });
+
+    const listed = applyCompletion("c --flag", 1, REPO, 1);
+    expect(listed).toMatchObject({ value: "c --flag", selected: -1 });
+    expect(applyCompletion("c --flag", 1, REPO, 1, listed!.menu)).toMatchObject({
+      value: "certifications --flag",
+      selected: 0,
     });
   });
 

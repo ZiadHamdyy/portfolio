@@ -1,5 +1,6 @@
 import type { Output } from "@/lib/commands/types";
 import { About } from "./About";
+import { Capture } from "./Capture";
 import { Certifications } from "./Certifications";
 import { Contact } from "./Contact";
 import { Education } from "./Education";
@@ -52,5 +53,7 @@ export function OutputView({ output }: { output: Output }) {
       return <History items={output.items} />;
     case "ls":
       return <Ls groups={output.groups} long={output.long} />;
+    case "capture":
+      return <Capture />;
   }
 }

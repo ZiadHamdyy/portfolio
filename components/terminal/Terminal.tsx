@@ -12,9 +12,13 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
+import { CtfApp } from "@/components/ctf/CtfApp";
+import { ProgressRail } from "@/components/ctf/ProgressRail";
+import { challengeProgress, challenges } from "@/lib/capture/challenges";
+import { CHALLENGE_STORAGE_KEY, parseChallenge, trailsForChallenges } from "@/lib/capture/storage";
 import { execute } from "@/lib/commands/execute";
 import type { CommandResult, Effect } from "@/lib/commands/types";
-import { applyCompletion, choiceLabel } from "@/lib/shell/complete";
+import { applyCompletion, choiceLabel, type CompletionMenu } from "@/lib/shell/complete";
 import { displayPath, HOST, USER } from "@/lib/shell/fs";
 import { HISTORY_STORAGE_KEY, parseHistory, searchHistory } from "@/lib/shell/history";
 import {
@@ -32,6 +36,7 @@ import { ShortcutRow } from "./ShortcutRow";
 import { StatusBar } from "./StatusBar";
 import { TerminalActionsContext, type TerminalActions } from "./TerminalActions";
 import { setTheme, useTheme } from "./useTheme";
+import { Dock, WindowControls } from "./WindowControls";
 
 // The command the terminal types by itself when the page opens.
 const BOOT_COMMAND = "neofetch";
@@ -97,9 +102,56 @@ export function Terminal() {
   const [session, dispatch] = useReducer(sessionReducer, undefined, loadSession);
   const [line, setLine] = useState<Line>(EMPTY_LINE);
   const [choices, setChoices] = useState<string[]>([]);
+  // Which listed completion is on the line. -1 until Tab steps into the list.
+  const [selected, setSelected] = useState(-1);
   const [focused, setFocused] = useState(false);
   const [booting, setBooting] = useState(true);
+  const [full, setFull] = useState(false);
+  const [docked, setDocked] = useState(false);
+  const [ctfOpen, setCtfOpen] = useState(false);
+  const [challengeId, setChallengeId] = useState<string | null>(null);
+  const [signedIds, setSignedIds] = useState<string[]>([]);
+  const [challengeReady, setChallengeReady] = useState(false);
   const theme = useTheme();
+
+  // The page padding is a utility class, which outranks the stylesheet. Full
+  // screen clears it directly so the window can reach the edges.
+  useEffect(() => {
+    const stage = document.querySelector("main");
+    if (!stage) return;
+    stage.style.padding = full && !docked ? "0px" : "";
+  }, [full, docked]);
+
+  const challenge = challenges.find((item) => item.id === challengeId) ?? null;
+  const steps =
+    challenge === null
+      ? []
+      : challengeProgress(
+          challenge.id,
+          session.trails[challenge.id] ?? [],
+          signedIds.includes(challenge.id),
+        );
+
+  function startChallenge(id: string) {
+    setChallengeId(id);
+    setCtfOpen(false);
+    setDocked(false);
+    setFull(false);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }
+
+  function closeChallenge() {
+    setChallengeId(null);
+    setFull(false);
+    setDocked(true);
+    setCtfOpen(true);
+  }
+
+  function resetChallenge(id: string) {
+    dispatch({ type: "reset-challenge", id });
+    setSignedIds((current) => current.filter((item) => item !== id));
+    setLine(EMPTY_LINE);
+  }
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -109,18 +161,25 @@ export function Terminal() {
   const walkRef = useRef<{ index: number; prefix: string } | null>(null);
   // Set by Escape, so the next Tab leaves the terminal instead of completing.
   const releaseTabRef = useRef(false);
+  // The open completion list. Further Tab / Shift+Tab presses walk this,
+  // instead of completing whatever the previous match happened to be.
+  const menuRef = useRef<CompletionMenu | null>(null);
   // The pending "keep the prompt in view" frame, so a command can cancel it.
   const stickFrameRef = useRef(0);
   const runRef = useRef<(command: string) => void>(() => {});
 
   const atEnd = !line.selecting && line.cursor >= line.value.length;
   const suggestion =
-    booting || !atEnd ? "" : suggest(line.value, session.history, session.cwd);
+    booting || !atEnd || selected >= 0
+      ? ""
+      : suggest(line.value, session.history, session.cwd);
 
   // ---- helpers -----------------------------------------------------------
 
   function clearChoices() {
+    menuRef.current = null;
     setChoices((current) => (current.length > 0 ? [] : current));
+    setSelected((current) => (current === -1 ? current : -1));
   }
 
   /** Replaces the line from code. Any listed completions belonged to the old line. */
@@ -150,7 +209,7 @@ export function Terminal() {
             theme,
           });
 
-    dispatch({ type: "commit", input: raw, result });
+    dispatch({ type: "commit", input: raw, result, challengeId });
     result.effects?.forEach(runBrowserEffect);
     walkRef.current = null;
     setEdit("", 0);
@@ -220,6 +279,33 @@ export function Terminal() {
       // Storage unavailable: history simply lasts for this visit only.
     }
   }, [session.history]);
+
+  // Read the saved challenge after hydration, so the server and the first
+  // client render stay the same. Writing waits until that read has landed.
+  useEffect(() => {
+    const saved = parseChallenge(window.localStorage.getItem(CHALLENGE_STORAGE_KEY));
+    dispatch({
+      type: "restore-challenge",
+      trails: trailsForChallenges(
+        saved,
+        challenges.map((item) => item.id),
+      ),
+    });
+    setSignedIds(saved.signedIds);
+    setChallengeReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!challengeReady) return;
+    try {
+      window.localStorage.setItem(
+        CHALLENGE_STORAGE_KEY,
+        JSON.stringify({ trails: session.trails, signedIds }),
+      );
+    } catch {
+      // Storage unavailable: the challenge lasts for this visit only.
+    }
+  }, [challengeReady, session.trails, signedIds]);
 
   // After a command: show short output in full; for output taller than the
   // window, start at its command line so it reads from the top.
@@ -340,16 +426,29 @@ export function Terminal() {
     if (key === "Enter") {
       event.preventDefault();
       submit(line.value);
-    } else if (key === "Tab" && plain) {
-      if (releaseTab) return;
-      event.preventDefault();
-      const outcome = applyCompletion(line.value, line.cursor, session.cwd);
-      if (outcome) {
-        walkRef.current = null;
-        setEdit(outcome.value, outcome.cursor);
-        setChoices(outcome.choices);
-        stickToBottom();
+    } else if (key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      // Escape, then Tab, leaves the terminal. Shift+Tab still cycles.
+      if (releaseTab && !event.shiftKey) return;
+      const outcome = applyCompletion(
+        line.value,
+        line.cursor,
+        session.cwd,
+        event.shiftKey ? -1 : 1,
+        menuRef.current,
+      );
+      // Shift+Tab with nothing to complete keeps moving focus backward.
+      if (!outcome) {
+        if (!event.shiftKey) event.preventDefault();
+        return;
       }
+      event.preventDefault();
+      walkRef.current = null;
+      // setEdit closes the menu. Put back the one this keypress opened.
+      setEdit(outcome.value, outcome.cursor);
+      menuRef.current = outcome.menu;
+      setChoices(outcome.choices);
+      setSelected(outcome.selected);
+      stickToBottom();
     } else if (key === "ArrowUp" && plain) {
       event.preventDefault();
       walkHistory(-1);
@@ -403,15 +502,31 @@ export function Terminal() {
 
   // ---- render ------------------------------------------------------------
 
+  const frameClass = ["term-window", full ? "is-full" : "", docked ? "is-docked" : ""]
+    .filter(Boolean)
+    .join(" ");
+
+  const showRail = challengeId !== null && !docked;
+
   return (
     <TerminalActionsContext value={actions}>
-      <section id="terminal" tabIndex={-1} className="term-window" aria-label="Terminal">
+      <div className={showRail ? "workspace workspace-challenge" : "workspace"}>
+      <section
+        id="terminal"
+        tabIndex={-1}
+        className={frameClass}
+        aria-label="Terminal"
+        inert={docked || undefined}
+      >
         <header className="relative flex h-[38px] flex-none items-center px-[14px] select-none">
-          <div className="flex gap-2" aria-hidden="true">
-            <span className="traffic-light bg-[#ff5f57]" />
-            <span className="traffic-light bg-[#febc2e]" />
-            <span className="traffic-light bg-[#28c840]" />
-          </div>
+          <WindowControls
+            full={full}
+            onMinimize={() => setDocked(true)}
+            onToggleFull={() => {
+              setDocked(false);
+              setFull((current) => !current);
+            }}
+          />
           <div
             className="pointer-events-none absolute inset-x-0 truncate px-[96px] text-center font-sans text-[13px] font-semibold text-muted"
             aria-hidden="true"
@@ -455,26 +570,79 @@ export function Terminal() {
               aria-label="Completions"
               className="mt-[0.2em] flex flex-wrap gap-x-[3ch] text-body"
             >
-              {choices.map((choice) => (
-                <li
-                  key={choice}
-                  className={choice.endsWith("/") ? "font-bold text-ansi-blue" : undefined}
-                >
-                  {choiceLabel(choice)}
-                </li>
-              ))}
+              {choices.map((choice, index) => {
+                const active = index === selected;
+                const directory = choice.endsWith("/");
+                return (
+                  <li
+                    key={choice}
+                    aria-current={active ? "true" : undefined}
+                    className={
+                      [
+                        directory ? "font-bold" : "",
+                        active ? "bg-fg text-term" : directory ? "text-ansi-blue" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ") || undefined
+                    }
+                  >
+                    {choiceLabel(choice)}
+                  </li>
+                );
+              })}
             </ul>
           )}
 
           <p id="terminal-hint" className="sr-only">
-            Press Tab to complete a command. Press Escape and then Tab to move focus out
-            of the terminal. A plain-text résumé is linked at the top of the page.
+            Press Tab to complete a command. When several matches are listed, Tab cycles
+            forward and Shift+Tab cycles backward. Press Escape and then Tab to move focus
+            out of the terminal. A plain-text résumé is linked at the top of the page.
           </p>
         </div>
 
         <ShortcutRow />
         <StatusBar theme={theme} />
       </section>
+      {showRail && (
+        <ProgressRail
+          title={challenge?.title ?? "Capture the Flag"}
+          steps={steps}
+          solution={challenge?.solution ?? []}
+          onClose={closeChallenge}
+          onReset={() => {
+            if (challengeId) resetChallenge(challengeId);
+          }}
+          onSigned={() => {
+            if (!challengeId) return;
+            setSignedIds((current) =>
+              current.includes(challengeId) ? current : [...current, challengeId],
+            );
+          }}
+        />
+      )}
+      </div>
+      {docked && (
+        <Dock
+          ctfRunning={ctfOpen || challengeId !== null}
+          onRestore={() => {
+            setCtfOpen(false);
+            setDocked(false);
+          }}
+          onOpenCtf={() => {
+            setDocked(true);
+            setCtfOpen(true);
+          }}
+        />
+      )}
+      {ctfOpen && docked && (
+        <CtfApp
+          trails={session.trails}
+          signedIds={signedIds}
+          onStart={startChallenge}
+          onReset={resetChallenge}
+          onHide={() => setCtfOpen(false)}
+        />
+      )}
     </TerminalActionsContext>
   );
 }

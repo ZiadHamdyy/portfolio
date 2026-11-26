@@ -13,7 +13,10 @@ export interface Entry {
 }
 
 export interface SessionState {
+  /** What is on screen. `clear` empties this and leaves the challenge alone. */
   entries: Entry[];
+  /** Commands that count for each challenge. `clear` does not touch these. */
+  trails: Record<string, Entry[]>;
   nextId: number;
   cwd: string;
   previousCwd: string | null;
@@ -28,9 +31,13 @@ export type SessionAction =
       result: CommandResult;
       /** False for commands the site runs on its own, which should not enter history. */
       record?: boolean;
+      /** The challenge this command belongs to. Other challenges do not see it. */
+      challengeId?: string | null;
     }
   | { type: "interrupt"; input: string }
-  | { type: "clear" };
+  | { type: "clear" }
+  | { type: "reset-challenge"; id: string }
+  | { type: "restore-challenge"; trails: Record<string, Entry[]> };
 
 // Enough scrollback for a long visit without letting the page grow forever.
 const MAX_ENTRIES = 150;
@@ -41,6 +48,7 @@ const EXIT_INTERRUPTED = 130;
 export function createSession(history: string[] = []): SessionState {
   return {
     entries: [],
+    trails: {},
     nextId: 1,
     cwd: REPO,
     previousCwd: null,
@@ -49,10 +57,25 @@ export function createSession(history: string[] = []): SessionState {
   };
 }
 
+function remember(entries: Entry[], entry: Entry): Entry[] {
+  return [...entries, entry].slice(-MAX_ENTRIES);
+}
+
 export function sessionReducer(state: SessionState, action: SessionAction): SessionState {
   switch (action.type) {
     case "clear":
       return { ...state, entries: [], nextId: state.nextId + 1 };
+
+    case "reset-challenge":
+      return {
+        ...state,
+        trails: { ...state.trails, [action.id]: [] },
+        cwd: REPO,
+        previousCwd: null,
+      };
+
+    case "restore-challenge":
+      return { ...state, trails: action.trails };
 
     case "interrupt": {
       const entry: Entry = {
@@ -64,7 +87,7 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       };
       return {
         ...state,
-        entries: [...state.entries, entry].slice(-MAX_ENTRIES),
+        entries: remember(state.entries, entry),
         nextId: state.nextId + 1,
         lastExit: EXIT_INTERRUPTED,
       };
@@ -97,8 +120,17 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         outputs: result.outputs,
       };
 
+      const challengeId = action.record === false ? undefined : action.challengeId;
+      const trails = !challengeId
+        ? state.trails
+        : {
+              ...state.trails,
+              [challengeId]: remember(state.trails[challengeId] ?? [], entry),
+            };
+
       return {
-        entries: cleared ? [] : [...state.entries, entry].slice(-MAX_ENTRIES),
+        entries: cleared ? [] : remember(state.entries, entry),
+        trails,
         nextId: state.nextId + 1,
         cwd,
         previousCwd,

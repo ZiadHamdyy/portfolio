@@ -28,7 +28,8 @@ export type Output =
   | { kind: "themes"; current: ThemeId }
   | { kind: "theme-set"; theme: ThemeId }
   | { kind: "history"; items: HistoryItem[] }
-  | { kind: "ls"; groups: LsGroup[]; long: boolean };
+  | { kind: "ls"; groups: LsGroup[]; long: boolean }
+  | { kind: "capture" };
 
 export interface HistoryItem {
   index: number;

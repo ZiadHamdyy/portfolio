@@ -12,9 +12,7 @@ const FACTS: Array<[label: string, value: string]> = [
   ["focus", resume.focus.join(" · ")],
   ["languages", languages?.items.join(", ") ?? ""],
   ["education", `${resume.education[0].degree}, ${resume.education[0].school}`],
-  ["shell", "zsh + oh-my-zsh (pixegami-agnoster)"],
-  ["terminal", "Ghostty"],
-  ["contact", resume.email],
+  ["contact", `${resume.phone} · ${resume.email}`],
 ];
 
 const PALETTE = [

@@ -13,6 +13,7 @@ const jsonLd = {
   jobTitle: resume.title,
   description: resume.summary,
   email: `mailto:${resume.email}`,
+  telephone: resume.phone,
   sameAs: resume.links.map((link) => link.href),
   worksFor: resume.experience
     .filter((job) => job.current)

@@ -1,3 +1,4 @@
+import { captureCommands } from "../capture/commands";
 import { contentCommands } from "./content";
 import { easterEggs } from "./eggs";
 import { fileCommands } from "./files";
@@ -13,6 +14,7 @@ export const commands: Command[] = [
   ...shellCommands,
   ...fileCommands,
   ...easterEggs,
+  ...captureCommands,
 ];
 
 const byName = new Map<string, Command>();

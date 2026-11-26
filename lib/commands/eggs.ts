@@ -1,5 +1,5 @@
-import { errorText, fail } from "./result";
-import type { Command } from "./types";
+import { errorText, fail, ok } from "./result";
+import type { Command, CommandResult } from "./types";
 
 /** Not listed in `help`. Found by people who type what they would in a real shell. */
 export const easterEggs: Command[] = [
@@ -91,4 +91,107 @@ export const easterEggs: Command[] = [
       };
     },
   },
+  {
+    name: "exit",
+    aliases: ["logout", ":q"],
+    description: "leave the shell",
+    category: "shell",
+    hidden: true,
+    run: () =>
+      ok({
+        kind: "text",
+        lines: ["The tab stays open. Closing it is the window's job, up in the corner."],
+      }),
+  },
+  {
+    name: "ssh",
+    args: "[user@]host",
+    description: "connect to another machine",
+    category: "shell",
+    hidden: true,
+    run: ({ args }) => {
+      if (args.length === 0) return fail("usage: ssh [user@]host");
+      const target = args[0].toLowerCase();
+      const host = target.replace(/^.*@/, "").replace(/:.*/, "");
+      if (host === "github" || host === "github.com" || host.endsWith(".github.com")) {
+        return {
+          exitCode: 1,
+          outputs: [
+            errorText("ssh: port 22 is the browser."),
+            { kind: "text", tone: "muted", rich: true, lines: ["try `open github`"] },
+          ],
+        };
+      }
+      return {
+        exitCode: 1,
+        outputs: [
+          errorText("ssh: this machine has one user and no network."),
+          {
+            kind: "text",
+            tone: "muted",
+            lines: ["The host on the welcome card is the page you are on."],
+          },
+        ],
+      };
+    },
+  },
+  {
+    name: "docker",
+    args: "<command>",
+    description: "talk to a container daemon",
+    category: "shell",
+    hidden: true,
+    run: ({ args }) => {
+      if (args.length === 0) return fail("usage: docker <command>");
+      if (args[0] === "ps") {
+        return ok(
+          { kind: "text", lines: ["CONTAINER ID   IMAGE   STATUS   NAMES", ""] },
+          { kind: "text", tone: "muted", lines: ["The only thing running is this tab."] },
+        );
+      }
+      if (args[0] === "compose") {
+        return {
+          exitCode: 1,
+          outputs: [
+            errorText("docker: this page is static."),
+            { kind: "text", tone: "muted", lines: ["There is no compose file."] },
+          ],
+        };
+      }
+      return fail("docker: this shell has no daemon.");
+    },
+  },
 ];
+
+/**
+ * Replies for `git` subcommands that are not part of a challenge.
+ * `git log` and `git show` stay with the branch challenge.
+ */
+export function gitEasterEgg(args: string[]): CommandResult | null {
+  if (args[0] === "status") {
+    return ok({
+      kind: "text",
+      lines: ["On branch main", "nothing to commit, working tree clean"],
+    });
+  }
+  if (args[0] === "commit") {
+    return {
+      exitCode: 1,
+      outputs: [
+        errorText("fatal: the working tree is read-only"),
+        {
+          kind: "text",
+          tone: "muted",
+          lines: ["Everything here is static, so nothing was committed."],
+        },
+      ],
+    };
+  }
+  if (args[0] === "push") {
+    return {
+      exitCode: 1,
+      outputs: [errorText("Everything is already public. You are looking at it.")],
+    };
+  }
+  return null;
+}

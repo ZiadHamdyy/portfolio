@@ -8,6 +8,7 @@ import { useClock } from "./useClock";
 
 const HINTS: Array<{ keys: ReactNode; action: string }> = [
   { keys: "tab", action: "complete" },
+  { keys: "S-tab", action: "previous" },
   {
     keys: (
       <>

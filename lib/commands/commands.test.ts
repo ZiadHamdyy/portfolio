@@ -55,7 +55,25 @@ describe("registry", () => {
       "cat",
       "pwd",
     ]);
-    for (const hidden of ["sudo", "vim", "rm", "npx", "ll", "la"]) {
+    for (const hidden of [
+      "sudo",
+      "vim",
+      "rm",
+      "npx",
+      "ll",
+      "la",
+      "base64",
+      "rot13",
+      "hex",
+      "capture",
+      "git",
+      "source",
+      "exit",
+      "logout",
+      ":q",
+      "ssh",
+      "docker",
+    ]) {
       expect(findCommand(hidden), hidden).toBeDefined();
       expect(completableNames).not.toContain(hidden);
     }
@@ -121,8 +139,8 @@ describe("content commands", () => {
     ]);
   });
 
-  it("never exposes a phone number", () => {
-    expect(JSON.stringify(resume)).not.toMatch(/\+?\d[\d\s-]{8,}\d/);
+  it("includes the phone number with the contact details", () => {
+    expect(resume.phone).toBe("+201011515124");
   });
 });
 
@@ -151,6 +169,7 @@ describe("shell commands", () => {
 
     const switched = run("theme tokyo-night");
     expect(switched.exitCode).toBe(0);
+    expect(switched.outputs).toEqual([{ kind: "theme-set", theme: "tokyo-night" }]);
     expect(switched.effects).toEqual([{ type: "set-theme", theme: "tokyo-night" }]);
 
     const unknown = run("theme neon");
@@ -188,7 +207,7 @@ describe("file commands", () => {
 
   it("ls -a adds . and .. and dotfiles; -l asks for the long format", () => {
     const all = run("ls -la");
-    expect(names(all).slice(0, 3)).toEqual([".", "..", ".git"]);
+    expect(names(all).slice(0, 4)).toEqual([".", "..", ".capture", ".git"]);
     expect(all.outputs[0]).toMatchObject({ kind: "ls", long: true });
     expect(run("ls").outputs[0]).toMatchObject({ long: false });
   });
@@ -318,6 +337,7 @@ describe("easter eggs", () => {
     const result = run("sudo rm -rf /");
     expect(result.exitCode).toBe(1);
     expect(textOf(result.outputs)).toContain("not in the sudoers file");
+    expect(textOf(result.outputs)).not.toContain("Shard");
   });
 
   it("rm cannot remove anything", () => {
@@ -334,7 +354,116 @@ describe("easter eggs", () => {
   });
 
   it("npx knows the create-auth package and nothing else", () => {
-    expect(run("npx ziad-create-auth").exitCode).toBe(0);
+    const created = run("npx ziad-create-auth");
+    expect(created.exitCode).toBe(0);
+    expect(textOf(created.outputs)).toContain("projects create-auth");
+    expect(textOf(created.outputs)).not.toContain("Shard");
     expect(run("npx left-pad").exitCode).toBe(1);
+  });
+
+  it("refuses to close the tab", () => {
+    for (const command of ["exit", "logout", ":q", "exit 0"]) {
+      const result = run(command);
+      expect(result.exitCode, command).toBe(0);
+      expect(textOf(result.outputs), command).toContain("The tab stays open");
+      expect(result.effects, command).toBeUndefined();
+    }
+  });
+
+  it("answers ssh without opening a connection", () => {
+    expect(run("ssh").exitCode).toBe(1);
+    expect(textOf(run("ssh ziadhamdy@portfolio").outputs)).toContain("no network");
+    const github = run("ssh git@github.com:ZiadHamdyy/portfolio.git");
+    expect(github.exitCode).toBe(1);
+    expect(textOf(github.outputs)).toContain("open github");
+    expect(github.effects).toBeUndefined();
+  });
+
+  it("answers docker without a daemon", () => {
+    expect(textOf(run("docker ps").outputs)).toContain("The only thing running is this tab.");
+    expect(run("docker compose up").exitCode).toBe(1);
+    expect(textOf(run("docker compose up").outputs)).toContain("no compose file");
+    expect(run("docker run hello-world").exitCode).toBe(1);
+    expect(textOf(run("docker run hello-world").outputs)).toContain("no daemon");
+  });
+
+  it("keeps git status, commit and push out of the challenge", () => {
+    expect(textOf(run("git status").outputs)).toBe(
+      "On branch main\nnothing to commit, working tree clean",
+    );
+    expect(run("git commit -m hello").exitCode).toBe(1);
+    expect(textOf(run("git commit -m hello").outputs)).toContain("read-only");
+    expect(textOf(run("git push").outputs)).toContain("already public");
+    expect(run("git status", { cwd: HOME }).exitCode).toBe(1);
+  });
+
+  it("puts a joke zshrc in the home directory, beside the planted one", () => {
+    const names = (input: string) =>
+      run(input, { cwd: HOME }).outputs.flatMap((output) =>
+        output.kind === "ls"
+          ? output.groups.flatMap((group) => group.entries.map((entry) => entry.name))
+          : [],
+      );
+
+    expect(names("ls")).toEqual(["portfolio"]);
+    expect(names("ls -a")).toEqual([".", "..", ".zsh_history", ".zshrc", "portfolio"]);
+    const home = textOf(run("cat ~/.zshrc").outputs);
+    expect(home).toContain("alias ll='ls -l'");
+    expect(home).toContain(":q will not close this tab either");
+    expect(home).not.toContain("planted-alias");
+    expect(textOf(run("cat .zshrc").outputs)).toContain("planted-alias");
+  });
+});
+
+describe("capture the flag", () => {
+  const portrait = `${REPO}/.capture/vault/.portrait`;
+  const darkroom = `${portrait}/.darkroom`;
+  const negative = `${darkroom}/.negative`;
+
+  it("hides the trail from a plain listing and from ls -a", () => {
+    const names = (input: string, cwd = REPO) =>
+      run(input, { cwd }).outputs.flatMap((output) =>
+        output.kind === "ls"
+          ? output.groups.flatMap((group) => group.entries.map((entry) => entry.name))
+          : [],
+      );
+
+    expect(names("ls")).not.toContain(".capture");
+    expect(names("ls -a")).toContain(".capture");
+    expect(names("ls -a .capture/vault")).not.toContain(".portrait");
+    expect(names("ls -a", portrait)).not.toContain(".darkroom");
+    expect(names("ls", negative)).toEqual(["portrait.jpg", "riddle.txt"]);
+    expect(names("ls -a")).not.toContain(".zshrc");
+  });
+
+  it("decodes each shard into the next unlisted directory", () => {
+    expect(textOf(run("base64 -d .capture/.shard1").outputs)).toBe(".portrait");
+    expect(run("cd .capture/vault/.portrait").effects).toEqual([{ type: "cd", path: portrait }]);
+    expect(textOf(run("rot13 shard2", { cwd: portrait }).outputs)).toBe(".darkroom");
+    expect(textOf(run("hex -d shard3", { cwd: darkroom }).outputs)).toBe(".negative");
+    expect(textOf(run("cat portrait.jpg", { cwd: negative }).outputs)).toContain("binary file");
+  });
+
+  it("opens the photograph only for the joined code", () => {
+    expect(run("capture portrait-darkroom-negative-zh").outputs).toEqual([{ kind: "capture" }]);
+    expect(run("capture PORTRAIT-DARKROOM-NEGATIVE-ZH").exitCode).toBe(0);
+    expect(textOf(run("capture archive-not-head").outputs)).toBe("The vault is open.");
+    expect(textOf(run("capture wrong").outputs)).toBe("capture: that code does not open the vault.");
+    expect(run("capture wrong").exitCode).toBe(1);
+    expect(run("capture").exitCode).toBe(1);
+  });
+
+  it("keeps the other branch out of the work tree", () => {
+    expect(run("git log", { cwd: HOME }).exitCode).toBe(1);
+    expect(textOf(run("git log").outputs)).toContain("notes/other.md");
+    expect(textOf(run("git show 91ab340:notes/other.md").outputs)).toContain("named archive");
+    expect(textOf(run("git show archive:.flag").outputs)).toBe("archive-not-head");
+    expect(run("cat notes/other.md").exitCode).toBe(1);
+  });
+
+  it("reads the planted shell file without listing it", () => {
+    expect(textOf(run("cat ~/.zsh_history").outputs)).toContain("source .zshrc");
+    expect(textOf(run("source .zshrc").outputs)).toContain("planted-alias");
+    expect(textOf(run("cat .zshrc").outputs)).toContain("planted-alias");
   });
 });

@@ -10,6 +10,7 @@ type Key = string | { arrow: ArrowDirection };
 
 const KEYS: Array<{ keys: Key[]; action: string }> = [
   { keys: ["tab"], action: "complete" },
+  { keys: ["shift", "tab"], action: "previous match" },
   { keys: [{ arrow: "up" }, { arrow: "down" }], action: "history" },
   { keys: [{ arrow: "right" }], action: "accept suggestion" },
   { keys: ["ctrl", "l"], action: "clear" },

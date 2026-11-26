@@ -1,7 +1,6 @@
 /**
  * Single source of truth for everything the portfolio shows.
- * Content comes from resume_ziad_hamdy_abdelhady.tex. The phone number is
- * intentionally left out so it never ships to the browser.
+ * Content comes from resume_ziad_hamdy_abdelhady.tex.
  */
 
 export interface SocialLink {
@@ -85,6 +84,7 @@ export interface Resume {
   summary: string;
   focus: string[];
   email: string;
+  phone: string;
   links: SocialLink[];
   experience: Job[];
   education: Education[];
@@ -101,6 +101,7 @@ export const resume: Resume = {
     "I'm a Software Engineer experienced in designing scalable backend architectures and building production-grade distributed systems. Backed by strong computer science fundamentals and full-stack experience, I'm always driven to learn and build better systems.",
   focus: ["scalable backend architectures", "distributed systems"],
   email: "ziadhamdy667@gmail.com",
+  phone: "+201011515124",
   links: [
     {
       id: "linkedin",

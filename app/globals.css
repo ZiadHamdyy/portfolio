@@ -9,7 +9,10 @@
 
 :root,
 [data-theme="ghostty"] {
-  --page-bg: #14161b;
+  --page-bg: #07090e;
+  --space-blue: #9ec3dc;
+  --space-magenta: #d0b0dc;
+  --space-cyan: #9ad8ce;
   --term-bg: #282c34;
   --term-fg: #ffffff;
   --term-muted: #9aa2b1;
@@ -35,7 +38,10 @@
 }
 
 [data-theme="tokyo-night"] {
-  --page-bg: #0f1017;
+  --page-bg: #070812;
+  --space-blue: #8eb4ff;
+  --space-magenta: #c7b0ff;
+  --space-cyan: #8fd8ff;
   --term-bg: #1a1b26;
   --term-fg: #c0caf5;
   --term-muted: #8089b3;
@@ -61,7 +67,10 @@
 }
 
 [data-theme="catppuccin"] {
-  --page-bg: #11111b;
+  --page-bg: #080812;
+  --space-blue: #9dc2ff;
+  --space-magenta: #f5c2e7;
+  --space-cyan: #a6efe4;
   --term-bg: #1e1e2e;
   --term-fg: #cdd6f4;
   --term-muted: #9399b2;
@@ -91,7 +100,10 @@
 /* Gruvbox's "bright" row is the readable one on a dark background, so it is
    used as the main palette here and the faded row sits in the bright slots. */
 [data-theme="gruvbox"] {
-  --page-bg: #161819;
+  --page-bg: #0c0c0c;
+  --space-blue: #9ec2b6;
+  --space-magenta: #e0a0b4;
+  --space-cyan: #a8d49a;
   --term-bg: #282828;
   --term-fg: #ebdbb2;
   --term-muted: #a89984;
@@ -177,7 +189,8 @@
 
 @layer components {
   /* ----------------------------------------------------------------------
-     Backdrop: slow aurora in the palette colors under a faint dot grid
+     Backdrop: deep space. Nebula color, three depths of stars drifting
+     on a diagonal, and a few bodies that cross the viewport.
      ---------------------------------------------------------------------- */
 
   .backdrop {
@@ -185,57 +198,325 @@
     inset: 0;
     z-index: 0;
     overflow: hidden;
-    background: var(--page-bg);
+    background:
+      radial-gradient(
+        ellipse 80% 55% at 50% 115%,
+        color-mix(in srgb, var(--space-blue) 16%, transparent),
+        transparent 62%
+      ),
+      radial-gradient(
+        ellipse 50% 42% at -8% -12%,
+        color-mix(in srgb, var(--space-magenta) 14%, transparent),
+        transparent 68%
+      ),
+      radial-gradient(
+        ellipse 42% 36% at 108% -8%,
+        color-mix(in srgb, var(--space-cyan) 12%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        165deg,
+        #030406 0%,
+        var(--page-bg) 46%,
+        color-mix(in srgb, var(--page-bg) 88%, black) 100%
+      );
     pointer-events: none;
+  }
+
+  .backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 72% 68% at 50% 46%,
+      transparent 36%,
+      rgb(0 0 0 / 0.72) 100%
+    );
   }
 
   .aurora {
     position: absolute;
     border-radius: 50%;
-    filter: blur(90px);
+    filter: blur(80px);
     will-change: transform;
   }
 
   .aurora-a {
-    top: -18vmax;
-    left: -12vmax;
-    width: 48vmax;
-    height: 48vmax;
-    background: var(--ansi-blue);
-    opacity: 0.4;
+    top: -22vmax;
+    left: 18%;
+    width: 62vmax;
+    height: 36vmax;
+    background: var(--space-blue);
+    opacity: 0.28;
     animation: aurora-a 28s ease-in-out infinite alternate;
   }
 
   .aurora-b {
-    right: -16vmax;
-    bottom: -20vmax;
-    width: 52vmax;
-    height: 52vmax;
-    background: var(--ansi-magenta);
-    opacity: 0.34;
+    right: -18vmax;
+    bottom: -24vmax;
+    width: 46vmax;
+    height: 46vmax;
+    background: var(--space-magenta);
+    opacity: 0.2;
     animation: aurora-b 34s ease-in-out infinite alternate;
   }
 
   .aurora-c {
-    top: 42%;
-    left: 46%;
-    width: 30vmax;
-    height: 30vmax;
-    background: var(--ansi-cyan);
-    opacity: 0.2;
+    bottom: 8%;
+    left: -14vmax;
+    width: 40vmax;
+    height: 40vmax;
+    background: var(--space-cyan);
+    opacity: 0.16;
     animation: aurora-c 40s ease-in-out infinite alternate;
   }
 
-  .dot-grid {
+  /* A repeated tile of stars. The drift distance matches the tile, so the loop is seamless. */
+  .stars {
     position: absolute;
-    inset: 0;
-    background-image: radial-gradient(
-      circle at 1px 1px,
-      color-mix(in srgb, var(--term-fg) 16%, transparent) 1px,
-      transparent 1.5px
+    width: 200%;
+    height: 200%;
+    left: -30%;
+    top: -30%;
+    background-repeat: repeat;
+  }
+
+  .stars-far {
+    opacity: 0.55;
+    background-size: 360px 360px;
+    background-image:
+      radial-gradient(1px 1px at 24px 40px, #fff 50%, transparent 60%),
+      radial-gradient(1px 1px at 90px 180px, #fff 50%, transparent 60%),
+      radial-gradient(1px 1px at 160px 70px, #fff 50%, transparent 60%),
+      radial-gradient(1px 1px at 210px 250px, #fff 50%, transparent 60%),
+      radial-gradient(1px 1px at 300px 120px, #fff 50%, transparent 60%),
+      radial-gradient(1px 1px at 40px 300px, #fff 50%, transparent 60%),
+      radial-gradient(1px 1px at 260px 320px, #fff 50%, transparent 60%),
+      radial-gradient(1px 1px at 330px 30px, #fff 50%, transparent 60%);
+    animation: drift-far 90s linear infinite;
+  }
+
+  .stars-mid {
+    opacity: 0.8;
+    background-size: 520px 520px;
+    background-image:
+      radial-gradient(1.4px 1.4px at 60px 80px, #fff 50%, transparent 62%),
+      radial-gradient(1.6px 1.6px at 220px 160px, var(--space-cyan) 45%, transparent 62%),
+      radial-gradient(1.3px 1.3px at 400px 60px, #fff 50%, transparent 62%),
+      radial-gradient(1.5px 1.5px at 140px 360px, var(--space-blue) 45%, transparent 62%),
+      radial-gradient(1.4px 1.4px at 340px 420px, #fff 50%, transparent 62%),
+      radial-gradient(1.2px 1.2px at 480px 260px, var(--ansi-yellow) 45%, transparent 62%);
+    animation: drift-mid 58s linear infinite;
+  }
+
+  .stars-near {
+    background-size: 680px 680px;
+    background-image:
+      radial-gradient(3px 3px at 80px 140px, #fff 40%, transparent 70%),
+      radial-gradient(2.6px 2.6px at 360px 80px, var(--space-blue) 40%, transparent 70%),
+      radial-gradient(3.2px 3.2px at 240px 460px, #fff 40%, transparent 70%),
+      radial-gradient(2.4px 2.4px at 560px 320px, var(--space-cyan) 40%, transparent 70%),
+      radial-gradient(2.2px 2.2px at 140px 560px, var(--space-magenta) 40%, transparent 70%);
+    animation: drift-near 36s linear infinite;
+  }
+
+  /* Drifting bodies. The outer element only moves; the inner one holds the shape. */
+  .floater {
+    position: absolute;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .floater-planet {
+    animation-name: pass-a;
+    animation-duration: 56s;
+  }
+
+  .floater-moon {
+    animation-name: pass-b;
+    animation-duration: 48s;
+    animation-delay: -20s;
+  }
+
+  .floater-asteroid {
+    animation-name: pass-c;
+    animation-duration: 40s;
+    animation-delay: -12s;
+  }
+
+  .floater-shard {
+    animation-name: pass-d;
+    animation-duration: 36s;
+    animation-delay: -6s;
+  }
+
+  .floater-comet {
+    animation-name: pass-comet;
+    animation-duration: 26s;
+    animation-delay: -8s;
+  }
+
+  .floater-comet-b {
+    animation-name: pass-comet-b;
+    animation-duration: 34s;
+    animation-delay: -16s;
+  }
+
+  .floater-spark {
+    animation-name: pass-e;
+    animation-duration: 30s;
+    animation-delay: -4s;
+  }
+
+  .floater-tech {
+    filter: drop-shadow(0 0 12px currentColor);
+  }
+
+  .tech-mark {
+    display: block;
+    fill: currentColor;
+  }
+
+  .capture-photo {
+    display: block;
+    width: auto;
+    max-width: min(280px, 100%);
+    max-height: 360px;
+    margin-top: 0.8em;
+    border: 1px solid color-mix(in srgb, var(--term-fg) 18%, transparent);
+  }
+
+  .capture-form {
+    margin-top: 1em;
+  }
+
+  .capture-form label {
+    display: grid;
+    gap: 0.35em;
+    max-width: 36ch;
+    margin-top: 0.6em;
+    color: var(--term-muted);
+  }
+
+  .capture-form input {
+    border: 1px solid color-mix(in srgb, var(--term-fg) 25%, transparent);
+    background: transparent;
+    color: var(--term-fg);
+    font: inherit;
+    padding: 0.35em 0.6em;
+  }
+
+  .capture-form button {
+    margin-top: 0.7em;
+    border: 1px solid var(--ansi-yellow);
+    background: transparent;
+    color: var(--ansi-yellow);
+    font: inherit;
+    padding: 0.35em 0.8em;
+    cursor: pointer;
+  }
+
+  .capture-form button:hover {
+    background: color-mix(in srgb, var(--ansi-yellow) 14%, transparent);
+  }
+
+  .capture-error {
+    margin-top: 0.5em;
+    color: var(--ansi-red);
+  }
+
+  .planet,
+  .moon,
+  .asteroid,
+  .shard,
+  .spark {
+    display: block;
+    position: relative;
+  }
+
+  .planet {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 32% 30%,
+      #fff 0 7%,
+      var(--space-blue) 36%,
+      color-mix(in srgb, var(--space-blue) 35%, black) 78%
     );
-    background-size: 26px 26px;
-    mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, #000 15%, transparent 78%);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--space-blue) 75%, transparent);
+  }
+
+  .planet::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 68px;
+    height: 18px;
+    margin: -9px 0 0 -34px;
+    border: 1.5px solid color-mix(in srgb, var(--space-cyan) 80%, white);
+    border-radius: 50%;
+    transform: rotate(-28deg);
+  }
+
+  .moon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 62% 58%, rgb(0 0 0 / 0.35) 0 18%, transparent 19%),
+      radial-gradient(circle at 30% 28%, #fff 0 10%, var(--space-magenta) 46%, #2a2030 80%);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--space-magenta) 70%, transparent);
+  }
+
+  .asteroid {
+    width: 26px;
+    height: 18px;
+    border-radius: 46% 54% 42% 58%;
+    background: linear-gradient(145deg, #6d6458, #2c2824 70%);
+    box-shadow:
+      inset -4px -3px 0 rgb(0 0 0 / 0.35),
+      0 0 12px rgb(0 0 0 / 0.4);
+    transform: rotate(24deg);
+  }
+
+  .shard {
+    width: 14px;
+    height: 14px;
+    background: linear-gradient(160deg, #fff, var(--space-cyan));
+    clip-path: polygon(50% 0, 100% 72%, 50% 100%, 0 72%);
+    box-shadow: 0 0 16px var(--space-cyan);
+    transform: rotate(18deg);
+  }
+
+  .spark {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 10px #fff,
+      0 0 22px var(--space-yellow, var(--space-cyan));
+  }
+
+  .comet,
+  .comet-b {
+    display: block;
+    height: 3px;
+    border-radius: 999px;
+  }
+
+  .comet {
+    width: 190px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--space-cyan) 75%, white), #fff);
+    box-shadow: 0 0 14px var(--space-cyan);
+  }
+
+  .comet-b {
+    width: 140px;
+    background: linear-gradient(90deg, #fff, color-mix(in srgb, var(--space-magenta) 70%, white), transparent);
+    box-shadow: 0 0 14px var(--space-magenta);
   }
 
   /* ----------------------------------------------------------------------
@@ -249,6 +530,11 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
+    transform-origin: center bottom;
+    transition:
+      transform 0.48s cubic-bezier(0.32, 0.08, 0.24, 1),
+      opacity 0.32s ease,
+      border-radius 0.28s ease;
     background: var(--term-bg);
     color: var(--term-fg);
     font-size: 14px;
@@ -294,11 +580,486 @@
     }
   }
 
-  .traffic-light {
+  .term-window.is-full {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .term-window.is-docked {
+    transform: translateY(38vh) scale(0.06);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* macOS traffic lights. The glyphs appear together when the cluster is hovered. */
+  .traffic {
+    display: flex;
+    gap: 8px;
+  }
+
+  .traffic-btn {
+    display: grid;
+    place-items: center;
     width: 12px;
     height: 12px;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.25);
+    box-shadow:
+      inset 0 0 0 0.5px rgb(0 0 0 / 0.45),
+      inset 0 1px 0.5px rgb(255 255 255 / 0.35);
+    color: rgb(0 0 0 / 0.6);
+  }
+
+  .traffic-btn svg {
+    width: 9px;
+    height: 9px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  .traffic-btn svg path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.35;
+    stroke-linecap: round;
+  }
+
+  .traffic-zoom svg path {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .traffic:hover .traffic-btn svg,
+  .traffic:focus-within .traffic-btn svg {
+    opacity: 1;
+  }
+
+  .traffic-btn:hover {
+    filter: brightness(1.16);
+  }
+
+  .traffic-btn:active {
+    filter: brightness(0.78);
+  }
+
+  .traffic-close {
+    background: #ff5f57;
+  }
+
+  .traffic-min {
+    background: #febc2e;
+  }
+
+  .traffic-zoom {
+    background: #28c840;
+  }
+
+  /* A minimized window lives here, the way macOS parks one in the Dock. */
+  .dock {
+    position: fixed;
+    z-index: 30;
+    bottom: 10px;
+    left: 50%;
+    display: flex;
+    gap: 8px;
+    padding: 6px 8px 7px;
+    border: 1px solid color-mix(in srgb, white 22%, transparent);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--term-bg) 38%, rgb(12 12 16 / 0.62));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 16px 40px rgb(0 0 0 / 0.45);
+    backdrop-filter: blur(28px) saturate(1.5);
+    transform: translateX(-50%);
+    animation: dock-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .dock-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* The name chip macOS floats above a Dock icon. */
+  .dock-tooltip {
+    position: absolute;
+    z-index: 1;
+    bottom: calc(100% + 22px);
+    left: 50%;
+    padding: 3px 8px 4px;
+    border: 0.5px solid rgb(255 255 255 / 0.18);
+    border-radius: 6px;
+    background: rgb(40 40 42 / 0.88);
+    box-shadow: 0 8px 18px rgb(0 0 0 / 0.35);
+    backdrop-filter: blur(20px) saturate(1.4);
+    color: #fff;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px) scale(0.94);
+    transform-origin: center bottom;
+    transition:
+      opacity 0.12s ease,
+      transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .dock-item:hover .dock-tooltip,
+  .dock-item:focus-visible .dock-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  .dock-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #4a5160, #232833);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      0 8px 16px rgb(0 0 0 / 0.35);
+    color: #e7ebf2;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .dock-item:hover .dock-icon,
+  .dock-item:focus-visible .dock-icon {
+    transform: translateY(-12px) scale(1.2);
+  }
+
+  .dock-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--term-fg) 72%, transparent);
+  }
+
+  .dock-dot.is-hidden {
+    visibility: hidden;
+  }
+
+  .dock-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .workspace {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  .workspace-challenge {
+    gap: 12px;
+  }
+
+  .workspace-challenge .term-window {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: min(1040px, calc(100% - 272px));
+  }
+
+  .workspace-challenge .term-window.is-full {
+    max-width: none;
+  }
+
+  .progress-rail {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-self: stretch;
+    width: 260px;
+    min-height: 0;
+    overflow: hidden;
+    padding: 16px 16px 18px;
+    border-radius: 12px;
+    background: var(--term-bg);
+    color: var(--term-fg);
+    box-shadow:
+      0 0 0 1px var(--term-line),
+      0 40px 90px -30px rgb(0 0 0 / 0.8);
+  }
+
+  .progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .progress-head h2 {
+    font-family: var(--font-mono), monospace;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .progress-head button,
+  .ctf-card button {
+    border: 1px solid var(--ansi-yellow);
+    background: transparent;
+    color: var(--ansi-yellow);
+    font: inherit;
+    font-size: 13px;
+    padding: 0.3em 0.7em;
+    cursor: pointer;
+  }
+
+  .progress-head button:hover,
+  .ctf-card button:hover {
+    background: color-mix(in srgb, var(--ansi-yellow) 14%, transparent);
+  }
+
+  .ctf-card.is-finished {
+    border-color: color-mix(in srgb, var(--ansi-green) 45%, var(--term-line));
+  }
+
+  .ctf-card button.is-finished {
+    border-color: var(--ansi-green);
+    color: var(--ansi-green);
+  }
+
+  .ctf-card button.is-finished:hover {
+    background: color-mix(in srgb, var(--ansi-green) 14%, transparent);
+  }
+
+  .ctf-actions {
+    display: flex;
+    flex: none;
+    gap: 8px;
+  }
+
+  .ctf-card button.is-reset {
+    border-color: var(--term-line);
+    color: var(--term-muted);
+  }
+
+  .ctf-card button.is-reset:hover {
+    background: color-mix(in srgb, var(--term-fg) 8%, transparent);
+  }
+
+  .progress-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .progress-reset {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+    padding-top: 16px;
+  }
+
+  .progress-reset > button,
+  .progress-confirm button {
+    border: 1px solid var(--term-line);
+    background: transparent;
+    color: var(--term-muted);
+    font: inherit;
+    font-size: 13px;
+    padding: 0.3em 0.7em;
+    cursor: pointer;
+  }
+
+  .progress-reset > button:hover,
+  .progress-confirm button:hover {
+    background: color-mix(in srgb, var(--term-fg) 8%, transparent);
+  }
+
+  .progress-confirm {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    padding-top: 12px;
+    border-top: 1px solid var(--term-line);
+  }
+
+  .progress-confirm p {
+    color: var(--term-muted);
+    font-size: 13px;
+  }
+
+  .progress-confirm div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .progress-track {
+    height: 4px;
+    margin: 12px 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--term-fg) 12%, transparent);
+    overflow: hidden;
+  }
+
+  .progress-track span {
+    display: block;
+    width: 100%;
+    background: var(--ansi-green);
+  }
+
+  .progress-steps {
+    display: grid;
+    gap: 0.45em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+  }
+
+  .progress-steps li {
+    display: grid;
+    grid-template-columns: 1.4em 1fr;
+    gap: 0.4em;
+    align-items: start;
+    color: var(--term-muted);
+  }
+
+  .progress-steps li p {
+    margin: 0;
+  }
+
+  .progress-steps.is-detailed {
+    gap: 0.85em;
+  }
+
+  .progress-steps code {
+    display: block;
+    margin-top: 0.25em;
+    font-family: var(--font-mono), monospace;
+    font-size: 12px;
+    color: var(--ansi-green);
+  }
+
+  .progress-steps li.is-done {
+    color: var(--term-fg);
+  }
+
+  .progress-steps li span {
+    color: var(--ansi-green);
+  }
+
+  .progress-signed {
+    margin-top: 0.8em;
+    color: var(--ansi-green);
+  }
+
+  .ctf-layer {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+
+  .ctf-window {
+    display: flex;
+    flex-direction: column;
+    width: min(640px, 100%);
+    max-height: min(640px, 100%);
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--term-bg);
+    color: var(--term-fg);
+    box-shadow:
+      0 0 0 1px var(--term-line),
+      0 40px 90px -30px rgb(0 0 0 / 0.8);
+  }
+
+  .ctf-window.is-full {
+    width: 100%;
+    max-height: none;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .ctf-body {
+    overflow: auto;
+    padding: 8px 22px 22px;
+  }
+
+  .ctf-title {
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--term-muted);
+  }
+
+  .ctf-list {
+    display: grid;
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ctf-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 14px 14px 16px;
+    border: 1px solid var(--term-line);
+    border-radius: 10px;
+  }
+
+  .ctf-card h3 {
+    font-size: 16px;
+    font-weight: 650;
+  }
+
+  .ctf-card p {
+    margin-top: 0.25em;
+    color: var(--term-muted);
+    font-size: 14px;
+  }
+
+  @media (max-width: 860px) {
+    .workspace-challenge {
+      flex-direction: column;
+      overflow: auto;
+    }
+
+    .workspace-challenge .term-window {
+      max-width: none;
+      height: min(70dvh, 640px);
+    }
+
+    .progress-rail {
+      width: 100%;
+      max-height: 320px;
+    }
   }
 
   /* ----------------------------------------------------------------------
@@ -886,10 +1647,172 @@
   }
 }
 
+@keyframes drift-far {
+  to {
+    transform: translate3d(-360px, -360px, 0);
+  }
+}
+
+@keyframes drift-mid {
+  to {
+    transform: translate3d(-520px, -520px, 0);
+  }
+}
+
+@keyframes drift-near {
+  to {
+    transform: translate3d(-680px, -680px, 0);
+  }
+}
+
+/* Each pass starts and ends invisible, so the jump back to the start is unseen. */
+@keyframes pass-a {
+  0% {
+    transform: translate3d(-12vw, 78vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(108vw, 8vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes pass-b {
+  0% {
+    transform: translate3d(110vw, 22vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-14vw, 88vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes pass-c {
+  0% {
+    transform: translate3d(20vw, 110vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(70vw, -12vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes dock-in {
+  from {
+    transform: translateX(-50%) translateY(18px);
+    opacity: 0;
+  }
+}
+
+@keyframes pass-d {
+  0% {
+    transform: translate3d(88vw, -14vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(8vw, 108vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes pass-e {
+  0% {
+    transform: translate3d(-16vw, 40vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(112vw, 62vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes pass-comet-b {
+  0% {
+    transform: translate3d(112vw, 18vh, 0) rotate(24deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-24vw, 84vh, 0) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pass-comet {
+  0% {
+    transform: translate3d(-20vw, 90vh, 0) rotate(-32deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(110vw, -10vh, 0) rotate(-32deg);
+    opacity: 0;
+  }
+}
+
+/* Outside the component layer so it wins over the page's padding utilities. */
+main:has(.term-window.is-full) {
+  padding: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aurora,
+  .stars,
+  .floater,
+  .dock,
   .reveal > *,
   .cursor-block[data-state="blink"] {
     animation: none;
+  }
+
+  .term-window,
+  .dock-tooltip {
+    transition: none;
+  }
+
+  .floater {
+    opacity: 0;
   }
 }

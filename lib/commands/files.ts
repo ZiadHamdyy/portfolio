@@ -27,6 +27,7 @@ function toEntry(node: FsNode, name = node.name): LsEntry {
 
 function listDirectory(directory: FsDir, path: string, all: boolean): LsEntry[] {
   const entries = sortNodes(directory.children)
+    .filter((child) => !child.unlisted)
     .filter((child) => all || !child.name.startsWith("."))
     .map((child) => toEntry(child));
   if (!all) return entries;

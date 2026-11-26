@@ -163,14 +163,54 @@ describe("sessionReducer", () => {
   });
 
   it("empties the screen on clear but keeps history", () => {
-    let state = sessionReducer(createSession(), { type: "commit", input: "help", result: ok });
+    let state = sessionReducer(createSession(), {
+      type: "commit",
+      input: "help",
+      result: ok,
+      challengeId: "photograph",
+    });
     state = sessionReducer(state, {
       type: "commit",
       input: "clear",
       result: { ...ok, effects: [{ type: "clear" }] },
+      challengeId: "photograph",
     });
     expect(state.entries).toEqual([]);
     expect(state.history).toEqual(["help", "clear"]);
+    expect(state.trails.photograph?.map((entry) => entry.input)).toEqual(["help", "clear"]);
+  });
+
+  it("ctrl+l clears the screen and keeps the challenge trail", () => {
+    let state = sessionReducer(createSession(), {
+      type: "commit",
+      input: "ls -a",
+      result: ok,
+      challengeId: "photograph",
+    });
+    state = sessionReducer(state, { type: "clear" });
+    expect(state.entries).toEqual([]);
+    expect(state.trails.photograph?.map((entry) => entry.input)).toEqual(["ls -a"]);
+  });
+
+  it("reset-challenge forgets only that challenge and returns home", () => {
+    let state = sessionReducer(createSession(), {
+      type: "commit",
+      input: "cd projects",
+      result: { ...ok, effects: [{ type: "cd", path: `${REPO}/projects` }] },
+      challengeId: "photograph",
+    });
+    state = sessionReducer(state, {
+      type: "commit",
+      input: "ls",
+      result: ok,
+      challengeId: "incident",
+    });
+    state = sessionReducer(state, { type: "reset-challenge", id: "photograph" });
+    expect(state.trails.photograph).toEqual([]);
+    expect(state.trails.incident?.map((entry) => entry.input)).toEqual(["ls"]);
+    expect(state.entries).toHaveLength(2);
+    expect(state.cwd).toBe(REPO);
+    expect(state.previousCwd).toBeNull();
   });
 
   it("forgets history on request", () => {
@@ -193,6 +233,7 @@ describe("sessionReducer", () => {
     });
     expect(state.history).toEqual([]);
     expect(state.entries).toHaveLength(1);
+    expect(state.trails).toEqual({});
   });
 
   it("marks an interrupted line the way zsh does", () => {
