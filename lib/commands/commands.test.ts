@@ -442,6 +442,11 @@ describe("capture the flag", () => {
     expect(names("ls -a .capture/vault")).not.toContain(".portrait");
     expect(names("ls -a", portrait)).not.toContain(".darkroom");
     expect(names("ls", negative)).toEqual(["portrait.jpg", "riddle.txt"]);
+    expect(names("ls .capture/incident")).toEqual(["briefing.txt"]);
+    expect(names("ls -a .capture/incident")).toContain(".note");
+    expect(names("ls -a .capture/incident")).not.toContain(".unsaved");
+    expect(textOf(run("cat .capture/incident/.note").outputs)).toContain("refused");
+    expect(textOf(run("cat .capture/incident/.reported").outputs)).toContain("reported");
     expect(names("ls -a")).not.toContain(".zshrc");
   });
 

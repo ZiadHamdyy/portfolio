@@ -105,30 +105,23 @@ describe("photograph progress", () => {
 describe("incident progress", () => {
   const solved = [
     "cat .capture/incident/briefing.txt",
-    "sudo ls",
-    "cat .capture/incident/report.txt",
-    "vim",
-    "cat .capture/incident/editor.txt",
-    "rm editor.txt",
-    "cat .capture/incident/readonly.txt",
-    "npx ziad-create-auth",
+    "cat .capture/incident/.note",
+    "cat .capture/incident/.unsaved",
+    "cat .capture/incident/.readonly",
+    "cat .capture/incident/.reported",
     "capture refused-unsaved-readonly-reported",
   ];
 
-  it("ticks each step only after the command that achieves it", () => {
-    expect(done("incident", ["sudo"])).not.toContain("sudo");
+  it("ticks each word only after that note is read", () => {
+    expect(done("incident", ["sudo ls", "npx ziad-create-auth"])).toEqual([]);
     expect(done("incident", ["cat .capture/incident/briefing.txt"])).toEqual(["briefing"]);
-    expect(done("incident", solved.slice(0, 2))).toEqual(["briefing", "sudo"]);
-    expect(done("incident", solved.slice(0, 4))).toEqual(["briefing", "sudo", "report", "vim"]);
-    expect(done("incident", solved.slice(0, 8))).toEqual([
+    expect(done("incident", solved.slice(0, 2))).toEqual(["briefing", "first"]);
+    expect(done("incident", solved.slice(0, 5))).toEqual([
       "briefing",
-      "sudo",
-      "report",
-      "vim",
-      "editor",
-      "rm",
-      "lock",
-      "npx",
+      "first",
+      "second",
+      "third",
+      "fourth",
     ]);
     expect(done("incident", solved)).toContain("vault");
     expect(done("incident", solved)).not.toContain("signed");
