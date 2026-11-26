@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resume } from "../resume";
 import { displayPath, HOME, isInsideRepo, lookup, REPO, resolvePath } from "./fs";
 import { highlight } from "./highlight";
 import { parseHistory, pushHistory, searchHistory } from "./history";
@@ -27,7 +28,7 @@ describe("the virtual filesystem", () => {
   it("finds files and directories", () => {
     expect(lookup(REPO)?.type).toBe("dir");
     expect(lookup(`${REPO}/about.md`)?.type).toBe("file");
-    expect(lookup(`${REPO}/projects/create-auth.md`)?.type).toBe("file");
+    expect(lookup(`${REPO}/projects/${resume.projects[0].slug}.md`)?.type).toBe("file");
     expect(lookup(`${REPO}/nope`)).toBeNull();
     expect(lookup(`${REPO}/about.md/inside`)).toBeNull();
   });

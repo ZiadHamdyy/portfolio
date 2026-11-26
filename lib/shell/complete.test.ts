@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { openTargets, resume } from "../resume";
 import { applyCompletion, choiceLabel, complete } from "./complete";
 import { HOME, REPO } from "./fs";
 import { suggest } from "./suggest";
@@ -7,6 +8,20 @@ const candidates = (input: string, cwd = REPO) =>
   complete(input, input.length, cwd).candidates;
 
 const tab = (input: string, cwd = REPO) => applyCompletion(input, input.length, cwd);
+
+const byBytes = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+const experiencePaths = resume.experience
+  .map((job) => `experience/${job.slug}.md`)
+  .sort(byBytes);
+
+function sharedPrefix(words: string[]): string {
+  let prefix = words[0] ?? "";
+  for (const word of words) {
+    while (!word.startsWith(prefix)) prefix = prefix.slice(0, -1);
+  }
+  return prefix;
+}
 
 describe("complete", () => {
   it("offers command names for the first word", () => {
@@ -23,23 +38,24 @@ describe("complete", () => {
   });
 
   it("completes arguments from the command's own list", () => {
-    expect(candidates("projects ")).toEqual(["create-auth", "graph-visualizer"]);
-    expect(candidates("projects g")).toEqual(["graph-visualizer"]);
+    const slugs = resume.projects.map((project) => project.slug);
+    const lead = slugs[0]?.[0] ?? "";
+    expect(candidates("projects ")).toEqual(slugs);
+    expect(candidates(`projects ${lead}`)).toEqual(
+      slugs.filter((slug) => slug.startsWith(lead)),
+    );
     expect(candidates("theme t")).toEqual(["tokyo-night"]);
-    expect(candidates("open ")).toEqual(["linkedin", "github", "leetcode", "stockpro"]);
+    expect(candidates("open ")).toEqual(openTargets.map((target) => target.id));
   });
 
   it("stops offering once the command has all its arguments", () => {
-    expect(candidates("projects create-auth ")).toEqual([]);
+    expect(candidates(`projects ${resume.projects[0].slug} `)).toEqual([]);
   });
 
   it("completes paths, with a slash on directories and no dotfiles by default", () => {
     expect(candidates("cat a")).toEqual(["about.md"]);
     expect(candidates("cat e")).toEqual(["education.md", "experience/"]);
-    expect(candidates("cat experience/s")).toEqual([
-      "experience/stockpro.md",
-      "experience/sywa-ai.md",
-    ]);
+    expect(candidates("cat experience/")).toEqual(experiencePaths);
     expect(candidates("ls ")).not.toContain(".git/");
     expect(candidates("ls .")).toEqual([".capture/", ".git/"]);
   });
@@ -85,12 +101,17 @@ describe("applyCompletion", () => {
   });
 
   it("fills in the shared prefix and lists the matches", () => {
-    expect(tab("cat experience/")).toMatchObject({
-      value: "cat experience/s",
-      cursor: 16,
-      selected: -1,
-      choices: ["experience/stockpro.md", "experience/sywa-ai.md"],
-    });
+    const prefix = sharedPrefix(experiencePaths);
+    expect(tab("cat experience/")).toMatchObject(
+      experiencePaths.length === 1
+        ? { value: `cat ${experiencePaths[0]} ` }
+        : {
+            value: `cat ${prefix}`,
+            cursor: `cat ${prefix}`.length,
+            selected: -1,
+            choices: experiencePaths,
+          },
+    );
     expect(tab("cat ed")).toMatchObject({ value: "cat education.md " });
     expect(tab("co")).toMatchObject({ value: "contact " });
     expect(tab("c")).toMatchObject({
@@ -116,12 +137,17 @@ describe("applyCompletion", () => {
   });
 
   it("walks backward, starting at the last match", () => {
-    const listed = tab("cat experience/");
-    const back = applyCompletion(listed!.value, listed!.cursor, REPO, -1, listed!.menu);
-    expect(back).toMatchObject({ value: "cat experience/sywa-ai.md ", selected: 1 });
+    if (experiencePaths.length > 1) {
+      const listed = tab("cat experience/");
+      const back = applyCompletion(listed!.value, listed!.cursor, REPO, -1, listed!.menu);
+      expect(back).toMatchObject({
+        value: `cat ${experiencePaths.at(-1)} `,
+        selected: experiencePaths.length - 1,
+      });
 
-    const forward = applyCompletion(back!.value, back!.cursor, REPO, 1, back!.menu);
-    expect(forward).toMatchObject({ value: "cat experience/stockpro.md ", selected: 0 });
+      const forward = applyCompletion(back!.value, back!.cursor, REPO, 1, back!.menu);
+      expect(forward).toMatchObject({ value: `cat ${experiencePaths[0]} `, selected: 0 });
+    }
 
     // Shift+Tab with no list open yet also starts at the last match.
     expect(applyCompletion("c", 1, REPO, -1)).toMatchObject({ value: "cat ", selected: 4 });
@@ -151,7 +177,8 @@ describe("applyCompletion", () => {
 
 describe("choiceLabel", () => {
   it("shows only the last part of a path", () => {
-    expect(choiceLabel("experience/sywa-ai.md")).toBe("sywa-ai.md");
+    const jobFile = `${resume.experience[0].slug}.md`;
+    expect(choiceLabel(`experience/${jobFile}`)).toBe(jobFile);
     expect(choiceLabel("projects/")).toBe("projects/");
     expect(choiceLabel("about.md")).toBe("about.md");
   });

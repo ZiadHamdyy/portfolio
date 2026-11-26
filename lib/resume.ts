@@ -1,10 +1,18 @@
 /**
- * Single source of truth for everything the portfolio shows.
- * Content comes from resume_ziad_hamdy_abdelhady.tex.
+ * Types and the loader for the portfolio CV.
+ *
+ * Edit content/resume.json and push. The resume workflow checks the file,
+ * and the next deploy reads it. The PDF is still built from the LaTeX CV
+ * with `pnpm build:resume`.
  */
 
+import rawResume from "../content/resume.json";
+
+/** Command arguments: `projects create-auth`, `open github`. */
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 export interface SocialLink {
-  id: "linkedin" | "github" | "leetcode";
+  id: string;
   label: string;
   /** Short form shown next to the label, without the protocol. */
   display: string;
@@ -94,252 +102,411 @@ export interface Resume {
   certifications: Certification[];
 }
 
-export const resume: Resume = {
-  name: "Ziad Hamdy Abdelhady",
-  title: "Software Engineer",
-  summary:
-    "I'm a Software Engineer experienced in designing scalable backend architectures and building production-grade distributed systems. Backed by strong computer science fundamentals and full-stack experience, I'm always driven to learn and build better systems.",
-  focus: ["scalable backend architectures", "distributed systems"],
-  email: "ziadhamdy667@gmail.com",
-  phone: "+201011515124",
-  links: [
-    {
-      id: "linkedin",
-      label: "LinkedIn",
-      display: "linkedin.com/in/ziad-hamdy-software-engineer",
-      href: "https://www.linkedin.com/in/ziad-hamdy-software-engineer",
-    },
-    {
-      id: "github",
-      label: "GitHub",
-      display: "github.com/ZiadHamdyy",
-      href: "https://github.com/ZiadHamdyy",
-    },
-    {
-      id: "leetcode",
-      label: "LeetCode",
-      display: "leetcode.com/u/ZiadHamdyy",
-      href: "https://leetcode.com/u/ZiadHamdyy/",
-    },
-  ],
-  experience: [
-    {
-      slug: "sywa-ai",
-      role: "Software Engineer",
-      company: "SYWA AI",
-      period: "Sep '25 — Present",
-      location: "Dubai, United Arab Emirates (Remote)",
-      current: true,
-      summary:
-        "Full-stack software engineer specializing in cybersecurity solutions, automation, and threat intelligence. Designed and delivered production security products: ReconZero, AttackZero.",
-      products: [
-        {
-          name: "ReconZero",
-          tagline: "Threat Intelligence & Asset Monitoring Platform",
-          bullets: [
-            "Participated in building a multi-tenant threat intelligence platform monitoring compromised credentials, look-alike domains, SSL certificate changes, and subdomain takeovers across customer digital footprints.",
-            "Built SSL/TLS certificate monitoring with live cert fetching, change detection, expiration alerts.",
-            "Designed reseller multi-tenancy tooling: session-based customer impersonation, trusted-reseller verification bypass.",
-          ],
-        },
-        {
-          name: "AttackZero",
-          tagline: "AI-Driven Autonomous Penetration Testing",
-          bullets: [
-            "Bootstrapped the Django app and findings sync pipeline (Pydantic validation, HTTP evidence fields).",
-            "Implemented a human-in-the-loop refinement API allowing security engineers to resume agent sessions with targeted feedback to deepen or correct findings.",
-            "Built Langfuse observability for the LangGraph agent harness: trace propagation, benchmark API client, pre-assigned trace IDs, and self-hosted Docker Compose stack.",
-          ],
-        },
-      ],
-    },
-    {
-      slug: "stockpro",
-      role: "Freelance Software Engineer",
-      company: "StockPro",
-      location: "Saudi Arabia (Remote)",
-      link: { label: "stockplus.cloud", href: "https://stockplus.cloud/" },
-      summary:
-        "Designed and built StockPro end-to-end, a multi-tenant web platform for SMEs that manages companies, branches, inventory, stores, purchasing, sales, payments, invoices (including ZATCA e-invoicing), reporting, user roles/permissions and audit logging.",
-      technologies: [
-        "TypeScript (full stack)",
-        "NestJS",
-        "React",
-        "PostgreSQL",
-        "Prisma ORM",
-        "Redux Toolkit",
-        "Docker",
-        "Nginx",
-      ],
-    },
-  ],
-  education: [
-    {
-      degree: "Bachelor in Computer Science",
-      school: "El Shorouk Academy",
-      period: "Sep '22 — Jun '26",
-      location: "Cairo, Egypt",
-      bullets: [
-        "Coursework: data structures, algorithms, databases, software engineering, operating systems, computer networks and Artificial Intelligence.",
-      ],
-    },
-    {
-      degree: "ALX Software Engineering Program",
-      school: "Holberton School",
-      period: "May '23 — Jul '24",
-      location: "Cairo, Egypt",
-      bullets: [
-        "ALX is a 12 Month Software Engineering Program",
-        "9 month foundations and 3 month Specialization in Back-end.",
-      ],
-    },
-  ],
-  skills: [
-    {
-      category: "Programming Languages",
-      items: ["JavaScript", "TypeScript", "Python", "C", "Java"],
-    },
-    {
-      category: "Backend Frameworks",
-      items: ["Node.js", "Express.js", "Nest.js", "Flask", "FastAPI", "Django"],
-    },
-    {
-      category: "Frontend Frameworks",
-      items: [
-        "ReactJS",
-        "Next.js",
-        "MUI",
-        "Tailwind CSS",
-        "Redux",
-        "Redux ToolKit",
-        "HTML5",
-        "CSS3",
-      ],
-    },
-    {
-      category: "Databases",
-      items: ["PostgreSQL", "MySQL", "MongoDB", "Prisma", "Neo4j"],
-    },
-    {
-      category: "Design & Architecture",
-      items: [
-        "OOP",
-        "SOLID Principles",
-        "Data Structures",
-        "Algorithms",
-        "Design Patterns",
-      ],
-    },
-    {
-      category: "DevOps",
-      items: [
-        "Nginx",
-        "Docker",
-        "Kubernetes",
-        "k3s",
-        "Helm",
-        "Terraform",
-        "Linux",
-      ],
-    },
-    {
-      category: "Cloud",
-      items: ["AWS", "Azure", "Cloudflare"],
-    },
-    {
-      category: "Infrastructure",
-      items: ["Redis", "Apache Kafka", "RabbitMQ"],
-    },
-  ],
-  projects: [
-    {
-      slug: "create-auth",
-      name: "Create-Auth",
-      link: { label: "github.com/create-auth", href: "https://github.com/create-auth" },
-      description: [
-        "A tool that lets you create authentication with Node.js, Express.js project in just one command.",
-        "It gives you flexibility to choose one, two, or all authentication methods.",
-      ],
-      facts: [
-        {
-          label: "Email & Password",
-          value: "access/refresh tokens + email verification",
-        },
-        {
-          label: "OAuth",
-          value: "Google, GitHub, Facebook via Passport.js",
-        },
-      ],
-      technologies: ["Node.js", "Express.js", "Prisma ORM", "Passport.js"],
-      command: "npx ziad-create-auth",
-    },
-    {
-      slug: "graph-visualizer",
-      name: "Graph-visualizer",
-      link: {
-        label: "graph-visualizer-ziad-hamdy.vercel.app",
-        href: "https://graph-visualizer-ziad-hamdy.vercel.app/",
-      },
-      description: [
-        "An interactive graph visualization web application.",
-        "It visualizes graph search and traversal algorithms to make them easier to understand and study.",
-        "Support JSON data viewer for enhanced user experience.",
-      ],
-      facts: [
-        {
-          label: "Searching Algorithms",
-          value: "DFS (Depth-First Search) and BFS (Breadth-First Search)",
-        },
-        {
-          label: "Traversal Algorithms",
-          value: "Pre-order, In-order and Post-order Traversal",
-        },
-      ],
-      technologies: ["Next.js", "React.js", "Redux"],
-    },
-  ],
-  volunteering: [
-    {
-      role: "Vice Head - Backend Development",
-      organization: "DSC El Shorouk Academy",
-      location: "Cairo (El Shorouk city)",
-      detail: "Shorouk Academy — Student Activity, season 2024/2025",
-      description:
-        "Introduced new students to backend development fundamentals and practical tools like Node.js, Express, and databases.",
-    },
-  ],
-  certifications: [
-    {
-      name: "12 Month ALX Software Engineering Program",
-      issuer: "ALX Software Engineering Program",
-      date: "Jul '24",
-    },
-    {
-      name: "AWS Educate Introduction to Cloud 101",
-      issuer: "Amazon Web Services Training and Certification",
-      date: "Jul '25",
-    },
-    {
-      name: "AWS Educate Getting Started with Networking",
-      issuer: "Amazon Web Services Training and Certification",
-      date: "Jul '25",
-    },
-    {
-      name: "Vice Head - Backend Development, season 2024/2025",
-      issuer: "DSC El Shorouk Academy",
-      date: "Sep '25",
-    },
-  ],
-};
+const RESUME_KEYS = [
+  "name",
+  "title",
+  "summary",
+  "focus",
+  "email",
+  "phone",
+  "links",
+  "experience",
+  "education",
+  "skills",
+  "projects",
+  "volunteering",
+  "certifications",
+] as const;
 
-/** Places `open <target>` can go. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function at(path: string, key: string): string {
+  return path ? `${path}.${key}` : key;
+}
+
+function rejectUnknown(
+  record: Record<string, unknown>,
+  path: string,
+  allowed: readonly string[],
+  problems: string[],
+) {
+  for (const key of Object.keys(record)) {
+    if (!allowed.includes(key)) {
+      problems.push(`${at(path, key)} is not a known field`);
+    }
+  }
+}
+
+function requireText(
+  record: Record<string, unknown>,
+  key: string,
+  path: string,
+  problems: string[],
+): string | undefined {
+  const value = record[key];
+  if (typeof value !== "string" || value.trim() === "") {
+    problems.push(`${at(path, key)} is missing`);
+    return undefined;
+  }
+  return value;
+}
+
+function optionalText(
+  record: Record<string, unknown>,
+  key: string,
+  path: string,
+  problems: string[],
+) {
+  if (!(key in record)) return;
+  const value = record[key];
+  if (typeof value !== "string" || value.trim() === "") {
+    problems.push(`${at(path, key)} must be a non-empty string`);
+  }
+}
+
+function requireSlug(
+  record: Record<string, unknown>,
+  key: string,
+  path: string,
+  problems: string[],
+): string | undefined {
+  const value = requireText(record, key, path, problems);
+  if (value !== undefined && !SLUG.test(value)) {
+    problems.push(`${at(path, key)} must be lowercase words separated by hyphens`);
+  }
+  return value;
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function requireUrl(
+  record: Record<string, unknown>,
+  key: string,
+  path: string,
+  problems: string[],
+) {
+  const value = requireText(record, key, path, problems);
+  if (value !== undefined && !isHttpUrl(value)) {
+    problems.push(`${at(path, key)} must be an http(s) URL`);
+  }
+}
+
+function claim(
+  id: string,
+  path: string,
+  seen: Map<string, string>,
+  problems: string[],
+) {
+  const previous = seen.get(id);
+  if (previous) problems.push(`${path} duplicates ${previous}`);
+  else seen.set(id, path);
+}
+
+function readObject(
+  value: unknown,
+  path: string,
+  allowed: readonly string[],
+  problems: string[],
+): Record<string, unknown> | null {
+  if (!isRecord(value)) {
+    problems.push(`${path} must be an object`);
+    return null;
+  }
+  rejectUnknown(value, path, allowed, problems);
+  return value;
+}
+
+function requireStringList(
+  record: Record<string, unknown>,
+  key: string,
+  path: string,
+  problems: string[],
+) {
+  const value = record[key];
+  const where = at(path, key);
+  if (!Array.isArray(value)) {
+    problems.push(`${where} is missing`);
+    return;
+  }
+  value.forEach((item, index) => {
+    if (typeof item !== "string" || item.trim() === "") {
+      problems.push(`${where}[${index}] is missing`);
+    }
+  });
+}
+
+function optionalStringList(
+  record: Record<string, unknown>,
+  key: string,
+  path: string,
+  problems: string[],
+) {
+  if (!(key in record)) return;
+  requireStringList(record, key, path, problems);
+}
+
+function readExternalLink(value: unknown, path: string, problems: string[]) {
+  const record = readObject(value, path, ["label", "href"], problems);
+  if (!record) return;
+  requireText(record, "label", path, problems);
+  requireUrl(record, "href", path, problems);
+}
+
+function readSocialLink(
+  value: unknown,
+  path: string,
+  problems: string[],
+  ids: Map<string, string>,
+) {
+  const record = readObject(value, path, ["id", "label", "display", "href"], problems);
+  if (!record) return;
+  const id = requireSlug(record, "id", path, problems);
+  if (id && SLUG.test(id)) claim(id, `${path}.id`, ids, problems);
+  requireText(record, "label", path, problems);
+  requireText(record, "display", path, problems);
+  requireUrl(record, "href", path, problems);
+}
+
+function readProduct(value: unknown, path: string, problems: string[]) {
+  const record = readObject(value, path, ["name", "tagline", "bullets"], problems);
+  if (!record) return;
+  requireText(record, "name", path, problems);
+  requireText(record, "tagline", path, problems);
+  requireStringList(record, "bullets", path, problems);
+}
+
+function readProducts(
+  record: Record<string, unknown>,
+  path: string,
+  problems: string[],
+) {
+  const value = record.products;
+  if (!Array.isArray(value)) {
+    problems.push(`${path}.products is missing`);
+    return;
+  }
+  value.forEach((item, index) => readProduct(item, `${path}.products[${index}]`, problems));
+}
+
+function readJob(
+  value: unknown,
+  path: string,
+  problems: string[],
+  slugs: Map<string, string>,
+): { slug?: string; linked: boolean } {
+  const record = readObject(
+    value,
+    path,
+    [
+      "slug",
+      "role",
+      "company",
+      "period",
+      "location",
+      "summary",
+      "link",
+      "products",
+      "technologies",
+      "current",
+    ],
+    problems,
+  );
+  if (!record) return { linked: false };
+
+  const slug = requireSlug(record, "slug", path, problems);
+  if (slug && SLUG.test(slug)) claim(slug, `${path}.slug`, slugs, problems);
+  requireText(record, "role", path, problems);
+  requireText(record, "company", path, problems);
+  requireText(record, "location", path, problems);
+  requireText(record, "summary", path, problems);
+  optionalText(record, "period", path, problems);
+  optionalStringList(record, "technologies", path, problems);
+
+  if ("link" in record) readExternalLink(record.link, `${path}.link`, problems);
+  if ("products" in record) readProducts(record, path, problems);
+  if ("current" in record && typeof record.current !== "boolean") {
+    problems.push(`${path}.current must be true or false`);
+  }
+
+  return { slug, linked: "link" in record };
+}
+
+function readEducation(value: unknown, path: string, problems: string[]) {
+  const record = readObject(
+    value,
+    path,
+    ["degree", "school", "period", "location", "bullets"],
+    problems,
+  );
+  if (!record) return;
+  requireText(record, "degree", path, problems);
+  requireText(record, "school", path, problems);
+  requireText(record, "period", path, problems);
+  requireText(record, "location", path, problems);
+  requireStringList(record, "bullets", path, problems);
+}
+
+function readSkillGroup(value: unknown, path: string, problems: string[]) {
+  const record = readObject(value, path, ["category", "items"], problems);
+  if (!record) return;
+  requireText(record, "category", path, problems);
+  requireStringList(record, "items", path, problems);
+}
+
+function readFact(value: unknown, path: string, problems: string[]) {
+  const record = readObject(value, path, ["label", "value"], problems);
+  if (!record) return;
+  requireText(record, "label", path, problems);
+  requireText(record, "value", path, problems);
+}
+
+function readProject(
+  value: unknown,
+  path: string,
+  problems: string[],
+  slugs: Map<string, string>,
+) {
+  const record = readObject(
+    value,
+    path,
+    ["slug", "name", "link", "description", "facts", "technologies", "command"],
+    problems,
+  );
+  if (!record) return;
+
+  const slug = requireSlug(record, "slug", path, problems);
+  if (slug && SLUG.test(slug)) claim(slug, `${path}.slug`, slugs, problems);
+  requireText(record, "name", path, problems);
+  if ("link" in record) readExternalLink(record.link, `${path}.link`, problems);
+  else problems.push(`${path}.link is missing`);
+  requireStringList(record, "description", path, problems);
+  requireStringList(record, "technologies", path, problems);
+  optionalText(record, "command", path, problems);
+
+  if ("facts" in record) {
+    if (!Array.isArray(record.facts)) {
+      problems.push(`${path}.facts is missing`);
+    } else {
+      record.facts.forEach((item, index) => readFact(item, `${path}.facts[${index}]`, problems));
+    }
+  }
+}
+
+function readVolunteering(value: unknown, path: string, problems: string[]) {
+  const record = readObject(
+    value,
+    path,
+    ["role", "organization", "location", "detail", "description"],
+    problems,
+  );
+  if (!record) return;
+  requireText(record, "role", path, problems);
+  requireText(record, "organization", path, problems);
+  requireText(record, "location", path, problems);
+  requireText(record, "detail", path, problems);
+  requireText(record, "description", path, problems);
+}
+
+function readCertification(value: unknown, path: string, problems: string[]) {
+  const record = readObject(value, path, ["name", "issuer", "date"], problems);
+  if (!record) return;
+  requireText(record, "name", path, problems);
+  requireText(record, "issuer", path, problems);
+  requireText(record, "date", path, problems);
+}
+
+function readList(
+  record: Record<string, unknown>,
+  key: string,
+  problems: string[],
+  read: (item: unknown, path: string) => void,
+): unknown[] | undefined {
+  const value = record[key];
+  if (!Array.isArray(value)) {
+    problems.push(`${key} is missing`);
+    return undefined;
+  }
+  value.forEach((item, index) => read(item, `${key}[${index}]`));
+  return value;
+}
+
+/** Every problem in `value`, or an empty list when it matches {@link Resume}. */
+export function resumeProblems(value: unknown): string[] {
+  const problems: string[] = [];
+  if (!isRecord(value)) {
+    problems.push("must be an object");
+    return problems;
+  }
+
+  rejectUnknown(value, "", RESUME_KEYS, problems);
+  requireText(value, "name", "", problems);
+  requireText(value, "title", "", problems);
+  requireText(value, "summary", "", problems);
+  requireText(value, "email", "", problems);
+  requireText(value, "phone", "", problems);
+  requireStringList(value, "focus", "", problems);
+
+  const linkIds = new Map<string, string>();
+  readList(value, "links", problems, (item, path) => readSocialLink(item, path, problems, linkIds));
+
+  const jobSlugs = new Map<string, string>();
+  readList(value, "experience", problems, (item, path) => {
+    const job = readJob(item, path, problems, jobSlugs);
+    if (job.linked && job.slug && SLUG.test(job.slug)) {
+      claim(job.slug, `${path}.slug`, linkIds, problems);
+    }
+  });
+
+  readList(value, "education", problems, (item, path) => readEducation(item, path, problems));
+  readList(value, "skills", problems, (item, path) => readSkillGroup(item, path, problems));
+
+  const projectSlugs = new Map<string, string>();
+  readList(value, "projects", problems, (item, path) =>
+    readProject(item, path, problems, projectSlugs),
+  );
+  readList(value, "volunteering", problems, (item, path) =>
+    readVolunteering(item, path, problems),
+  );
+  readList(value, "certifications", problems, (item, path) =>
+    readCertification(item, path, problems),
+  );
+
+  return problems;
+}
+
+export function parseResume(value: unknown): Resume {
+  const problems = resumeProblems(value);
+  if (problems.length > 0) {
+    throw new Error(problems.map((problem) => `content/resume.json: ${problem}`).join("\n"));
+  }
+  return value as Resume;
+}
+
+export const resume: Resume = parseResume(rawResume);
+
+/**
+ * Places `open <target>` can go.
+ * Each profile uses its `id`. A job with a `link` uses the job slug,
+ * the company as the label, and the link href.
+ */
 export const openTargets: Array<{ id: string; label: string; href: string }> = [
   ...resume.links.map((link) => ({
     id: link.id,
     label: link.label,
     href: link.href,
   })),
-  { id: "stockpro", label: "StockPro", href: "https://stockplus.cloud/" },
+  ...resume.experience.flatMap((job) =>
+    job.link ? [{ id: job.slug, label: job.company, href: job.link.href }] : [],
+  ),
 ];
 
 export const RESUME_PDF = {

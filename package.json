@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "validate:resume": "vitest run lib/resume.test.ts",
     "build:resume": "bash scripts/build-resume.sh"
   },
   "dependencies": {

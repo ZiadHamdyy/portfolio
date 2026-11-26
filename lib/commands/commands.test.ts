@@ -99,12 +99,13 @@ describe("content commands", () => {
   });
 
   it("projects lists everything, or one project by name", () => {
+    const project = resume.projects[0];
     expect(run("projects").outputs).toEqual([{ kind: "projects" }]);
-    expect(run("projects create-auth").outputs).toEqual([
-      { kind: "projects", slug: "create-auth" },
+    expect(run(`projects ${project.slug}`).outputs).toEqual([
+      { kind: "projects", slug: project.slug },
     ]);
-    expect(run("projects Graph-Visualizer").outputs).toEqual([
-      { kind: "projects", slug: "graph-visualizer" },
+    expect(run(`projects ${project.name.toUpperCase()}`).outputs).toEqual([
+      { kind: "projects", slug: project.slug },
     ]);
   });
 
@@ -140,7 +141,9 @@ describe("content commands", () => {
   });
 
   it("includes the phone number with the contact details", () => {
-    expect(resume.phone).toBe("+201011515124");
+    expect(resume.phone.trim()).not.toBe("");
+    expect(resume.email).toContain("@");
+    expect(resume.links.length).toBeGreaterThan(0);
   });
 });
 
@@ -218,13 +221,16 @@ describe("file commands", () => {
   });
 
   it("ls takes paths, and reports the ones that do not exist", () => {
-    expect(names(run("ls projects"))).toEqual(["create-auth.md", "graph-visualizer.md"]);
+    const projectFiles = resume.projects
+      .map((project) => `${project.slug}.md`)
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    expect(names(run("ls projects"))).toEqual(projectFiles);
     expect(names(run("ls about.md"))).toEqual(["about.md"]);
 
     const missing = run("ls nope projects");
     expect(missing.exitCode).toBe(1);
     expect(textOf(missing.outputs)).toBe("ls: nope: No such file or directory");
-    expect(names(missing)).toEqual(["create-auth.md", "graph-visualizer.md"]);
+    expect(names(missing)).toEqual(projectFiles);
   });
 
   it("ls rejects flags it does not know", () => {
@@ -258,11 +264,13 @@ describe("file commands", () => {
   it("cat prints the same view as the matching command", () => {
     expect(run("cat about.md").outputs).toEqual(run("about").outputs);
     expect(run("cat skills.md").outputs).toEqual(run("skills").outputs);
-    expect(run("cat projects/create-auth.md").outputs).toEqual(
-      run("projects create-auth").outputs,
+    const project = resume.projects[0];
+    const job = resume.experience[0];
+    expect(run(`cat projects/${project.slug}.md`).outputs).toEqual(
+      run(`projects ${project.slug}`).outputs,
     );
-    expect(run("cat experience/sywa-ai.md").outputs).toEqual([
-      { kind: "experience", slug: "sywa-ai" },
+    expect(run(`cat experience/${job.slug}.md`).outputs).toEqual([
+      { kind: "experience", slug: job.slug },
     ]);
   });
 
@@ -326,8 +334,9 @@ describe("execute", () => {
   });
 
   it("passes quoted arguments through intact", () => {
-    expect(run(`projects "create-auth"`).outputs).toEqual([
-      { kind: "projects", slug: "create-auth" },
+    const project = resume.projects[0];
+    expect(run(`projects "${project.slug}"`).outputs).toEqual([
+      { kind: "projects", slug: project.slug },
     ]);
   });
 });
