@@ -1,0 +1,895 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------------
+   Themes
+   "ghostty" is copied from the real terminal: Ghostty's default background,
+   foreground and 16-color ANSI palette. The others are optional extras that
+   the `theme` command switches to.
+   ------------------------------------------------------------------------ */
+
+:root,
+[data-theme="ghostty"] {
+  --page-bg: #14161b;
+  --term-bg: #282c34;
+  --term-fg: #ffffff;
+  --term-muted: #9aa2b1;
+  --seg-ink: #1d1f21;
+  --seg-user-fg: #ffffff;
+
+  --ansi-black: #1d1f21;
+  --ansi-red: #cc6666;
+  --ansi-green: #b5bd68;
+  --ansi-yellow: #f0c674;
+  --ansi-blue: #81a2be;
+  --ansi-magenta: #b294bb;
+  --ansi-cyan: #8abeb7;
+  --ansi-white: #c5c8c6;
+  --ansi-bright-black: #666666;
+  --ansi-bright-red: #d54e53;
+  --ansi-bright-green: #b9ca4a;
+  --ansi-bright-yellow: #e7c547;
+  --ansi-bright-blue: #7aa6da;
+  --ansi-bright-magenta: #c397d8;
+  --ansi-bright-cyan: #70c0b1;
+  --ansi-bright-white: #eaeaea;
+}
+
+[data-theme="tokyo-night"] {
+  --page-bg: #0f1017;
+  --term-bg: #1a1b26;
+  --term-fg: #c0caf5;
+  --term-muted: #8089b3;
+  --seg-ink: #15161e;
+  --seg-user-fg: #15161e;
+
+  --ansi-black: #15161e;
+  --ansi-red: #f7768e;
+  --ansi-green: #9ece6a;
+  --ansi-yellow: #e0af68;
+  --ansi-blue: #7aa2f7;
+  --ansi-magenta: #bb9af7;
+  --ansi-cyan: #7dcfff;
+  --ansi-white: #a9b1d6;
+  --ansi-bright-black: #565f89;
+  --ansi-bright-red: #ff899d;
+  --ansi-bright-green: #9fe044;
+  --ansi-bright-yellow: #faba4a;
+  --ansi-bright-blue: #8db0ff;
+  --ansi-bright-magenta: #c7a9ff;
+  --ansi-bright-cyan: #a4daff;
+  --ansi-bright-white: #c0caf5;
+}
+
+[data-theme="catppuccin"] {
+  --page-bg: #11111b;
+  --term-bg: #1e1e2e;
+  --term-fg: #cdd6f4;
+  --term-muted: #9399b2;
+  --seg-ink: #11111b;
+  --seg-user-fg: #11111b;
+
+  --ansi-black: #45475a;
+  --ansi-red: #f38ba8;
+  --ansi-green: #a6e3a1;
+  --ansi-yellow: #f9e2af;
+  --ansi-blue: #89b4fa;
+  --ansi-magenta: #f5c2e7;
+  --ansi-cyan: #94e2d5;
+  --ansi-white: #bac2de;
+  --ansi-bright-black: #585b70;
+  --ansi-bright-red: #f38ba8;
+  --ansi-bright-green: #a6e3a1;
+  --ansi-bright-yellow: #f9e2af;
+  --ansi-bright-blue: #89b4fa;
+  --ansi-bright-magenta: #f5c2e7;
+  --ansi-bright-cyan: #94e2d5;
+  --ansi-bright-white: #a6adc8;
+}
+
+/* Gruvbox's "bright" row is the readable one on a dark background, so it is
+   used as the main palette here and the faded row sits in the bright slots. */
+/* Gruvbox's "bright" row is the readable one on a dark background, so it is
+   used as the main palette here and the faded row sits in the bright slots. */
+[data-theme="gruvbox"] {
+  --page-bg: #161819;
+  --term-bg: #282828;
+  --term-fg: #ebdbb2;
+  --term-muted: #a89984;
+  --seg-ink: #282828;
+  --seg-user-fg: #282828;
+
+  --ansi-black: #282828;
+  --ansi-red: #fb4934;
+  --ansi-green: #b8bb26;
+  --ansi-yellow: #fabd2f;
+  --ansi-blue: #83a598;
+  --ansi-magenta: #d3869b;
+  --ansi-cyan: #8ec07c;
+  --ansi-white: #d5c4a1;
+  --ansi-bright-black: #7c6f64;
+  --ansi-bright-red: #cc241d;
+  --ansi-bright-green: #98971a;
+  --ansi-bright-yellow: #d79921;
+  --ansi-bright-blue: #458588;
+  --ansi-bright-magenta: #b16286;
+  --ansi-bright-cyan: #689d6a;
+  --ansi-bright-white: #fbf1c7;
+}
+
+/* Values derived from whichever palette is active on this element. */
+:root,
+[data-theme] {
+  --term-line: color-mix(in srgb, var(--term-fg) 13%, transparent);
+  --term-bar: color-mix(in srgb, var(--term-bg) 76%, black);
+}
+
+@theme inline {
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, "SF Mono", SFMono-Regular, Menlo,
+    Consolas, "Liberation Mono", monospace;
+
+  --color-page: var(--page-bg);
+  --color-term: var(--term-bg);
+  --color-bar: var(--term-bar);
+  --color-fg: var(--term-fg);
+  --color-body: var(--ansi-white);
+  --color-muted: var(--term-muted);
+  --color-ghost: var(--ansi-bright-black);
+  --color-line: var(--term-line);
+  --color-ink: var(--seg-ink);
+
+  --color-ansi-red: var(--ansi-red);
+  --color-ansi-green: var(--ansi-green);
+  --color-ansi-yellow: var(--ansi-yellow);
+  --color-ansi-blue: var(--ansi-blue);
+  --color-ansi-magenta: var(--ansi-magenta);
+  --color-ansi-cyan: var(--ansi-cyan);
+}
+
+/* ------------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------------ */
+
+/* In the base layer so the component styles below can override them: the
+   prompt input, for one, shows focus with its block cursor, not an outline. */
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--page-bg);
+  }
+
+  body {
+    overflow: hidden;
+    background: var(--page-bg);
+    color: var(--term-fg);
+    font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--ansi-blue) 45%, transparent);
+  }
+
+  :focus-visible {
+    outline: 1px dashed var(--ansi-yellow);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* ----------------------------------------------------------------------
+     Backdrop: slow aurora in the palette colors under a faint dot grid
+     ---------------------------------------------------------------------- */
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--page-bg);
+    pointer-events: none;
+  }
+
+  .aurora {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    will-change: transform;
+  }
+
+  .aurora-a {
+    top: -18vmax;
+    left: -12vmax;
+    width: 48vmax;
+    height: 48vmax;
+    background: var(--ansi-blue);
+    opacity: 0.4;
+    animation: aurora-a 28s ease-in-out infinite alternate;
+  }
+
+  .aurora-b {
+    right: -16vmax;
+    bottom: -20vmax;
+    width: 52vmax;
+    height: 52vmax;
+    background: var(--ansi-magenta);
+    opacity: 0.34;
+    animation: aurora-b 34s ease-in-out infinite alternate;
+  }
+
+  .aurora-c {
+    top: 42%;
+    left: 46%;
+    width: 30vmax;
+    height: 30vmax;
+    background: var(--ansi-cyan);
+    opacity: 0.2;
+    animation: aurora-c 40s ease-in-out infinite alternate;
+  }
+
+  .dot-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      color-mix(in srgb, var(--term-fg) 16%, transparent) 1px,
+      transparent 1.5px
+    );
+    background-size: 26px 26px;
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, #000 15%, transparent 78%);
+  }
+
+  /* ----------------------------------------------------------------------
+     Window
+     ---------------------------------------------------------------------- */
+
+  .term-window {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--term-bg);
+    color: var(--term-fg);
+    font-size: 14px;
+    line-height: 1.55;
+    font-variant-ligatures: contextual;
+  }
+
+  @media (min-width: 640px) {
+    .term-window {
+      max-width: 1040px;
+      max-height: 780px;
+      border-radius: 12px;
+      font-size: 15px;
+      box-shadow:
+        0 0 0 1px var(--term-line),
+        0 40px 90px -30px rgb(0 0 0 / 0.8),
+        0 0 140px -50px color-mix(in srgb, var(--ansi-blue) 70%, transparent);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .term-window {
+      font-size: 16px;
+    }
+  }
+
+  .term-body {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 0.75rem 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--term-line) transparent;
+    cursor: text;
+  }
+
+  @media (min-width: 640px) {
+    .term-body {
+      padding: 0 1rem 1.25rem;
+    }
+  }
+
+  .traffic-light {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.25);
+  }
+
+  /* ----------------------------------------------------------------------
+     Prompt: the two-line pixegami-agnoster layout
+       line 1   [~/path]
+       line 2   (✘) user > branch >  command
+     ---------------------------------------------------------------------- */
+
+  .prompt {
+    --cell-h: 1.45em;
+    --arrow-w: 0.62em;
+    margin-top: 1.1em;
+  }
+
+  /* 16px keeps iOS Safari from zooming the page when the input is focused. */
+  @media (max-width: 639px) {
+    .prompt {
+      font-size: 16px;
+    }
+  }
+
+  .prompt-path {
+    padding-left: 1ch;
+    color: var(--ansi-white);
+    line-height: var(--cell-h);
+    overflow-wrap: anywhere;
+  }
+
+  .prompt-line {
+    display: flex;
+    align-items: flex-start;
+    line-height: var(--cell-h);
+  }
+
+  .prompt-segs {
+    display: inline-flex;
+    flex: none;
+    margin-right: 1ch;
+    padding-right: var(--arrow-w);
+    user-select: none;
+  }
+
+  /* A powerline segment. The arrow is drawn here, so no patched font is needed. */
+  .seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75ch;
+    height: var(--cell-h);
+    padding-inline: 1ch;
+    white-space: nowrap;
+  }
+
+  .seg::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: calc(100% - 0.5px);
+    width: calc(var(--arrow-w) + 0.5px);
+    height: 100%;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .seg + .seg {
+    padding-left: calc(1ch + var(--arrow-w));
+  }
+
+  /* Segments whose arrow points left (right side of the status bar). */
+  .seg.seg-rev {
+    margin-left: var(--arrow-w);
+    padding-left: 1ch;
+  }
+
+  /* Between two of them, the left one extends under the right one's arrow. */
+  .seg.seg-rev + .seg-rev {
+    margin-left: 0;
+  }
+
+  .seg-rev:has(+ .seg-rev) {
+    padding-right: calc(1ch + var(--arrow-w));
+  }
+
+  .seg-rev::after {
+    left: auto;
+    right: calc(100% - 0.5px);
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  }
+
+  .seg-user {
+    background: var(--ansi-blue);
+    color: var(--seg-user-fg);
+  }
+
+  .seg-git {
+    background: var(--ansi-green);
+    color: var(--seg-ink);
+  }
+
+  /* After a failed command the theme prints a red cross on the terminal
+     background, then starts the blue segment with a foreground-colored arrow. */
+  .seg-fail {
+    display: inline-flex;
+    align-items: center;
+    height: var(--cell-h);
+    padding-inline: 2ch;
+    color: var(--ansi-red);
+  }
+
+  .seg-user[data-after-fail] {
+    padding-left: calc(1ch + var(--arrow-w));
+  }
+
+  .seg-user[data-after-fail]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--arrow-w);
+    height: 100%;
+    background: var(--term-fg);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  /* ----------------------------------------------------------------------
+     Command line: a native textarea (transparent) over a highlighted mirror
+     ---------------------------------------------------------------------- */
+
+  .prompt-input {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .input-mirror {
+    min-height: var(--cell-h);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .input-native {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    resize: none;
+    overflow: hidden;
+    background: transparent;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    caret-color: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .input-native::selection {
+    background: color-mix(in srgb, var(--ansi-blue) 45%, transparent);
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* zsh-syntax-highlighting styles, as configured in the real shell */
+  .hl-command {
+    color: var(--ansi-green);
+  }
+
+  .hl-unknown {
+    color: var(--ansi-red);
+    font-weight: 700;
+  }
+
+  .hl-precommand,
+  .hl-autodir {
+    color: var(--ansi-green);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hl-path {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hl-string {
+    color: var(--ansi-yellow);
+  }
+
+  /* zsh-autosuggestions: fg=8 */
+  .hl-ghost {
+    color: var(--ansi-bright-black);
+  }
+
+  .cursor-block {
+    background: var(--term-fg);
+    color: var(--term-bg);
+  }
+
+  .cursor-block[data-state="blink"] {
+    animation: cursor-blink 1.2s steps(1, end) infinite;
+  }
+
+  .cursor-block[data-state="hollow"] {
+    background: transparent;
+    color: inherit;
+    box-shadow: inset 0 0 0 1px var(--term-fg);
+  }
+
+  /* ----------------------------------------------------------------------
+     Output
+     ---------------------------------------------------------------------- */
+
+  .out {
+    margin-top: 0.4em;
+    color: var(--ansi-white);
+    overflow-wrap: anywhere;
+  }
+
+  /* Lines of a fresh output fade up one after another. */
+  .reveal > * {
+    animation: line-in 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 12) * 38ms);
+  }
+
+  .reveal > :nth-child(1) { --i: 0; }
+  .reveal > :nth-child(2) { --i: 1; }
+  .reveal > :nth-child(3) { --i: 2; }
+  .reveal > :nth-child(4) { --i: 3; }
+  .reveal > :nth-child(5) { --i: 4; }
+  .reveal > :nth-child(6) { --i: 5; }
+  .reveal > :nth-child(7) { --i: 6; }
+  .reveal > :nth-child(8) { --i: 7; }
+  .reveal > :nth-child(9) { --i: 8; }
+  .reveal > :nth-child(10) { --i: 9; }
+  .reveal > :nth-child(11) { --i: 10; }
+  .reveal > :nth-child(12) { --i: 11; }
+
+  .link {
+    color: var(--ansi-blue);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.15s;
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* A command the visitor can click instead of typing. Green, like a valid
+     command on the prompt. */
+  .cmd-link {
+    border-radius: 4px;
+    color: var(--ansi-green);
+    cursor: pointer;
+    text-align: left;
+    text-decoration: underline dotted;
+    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+    text-underline-offset: 0.25em;
+    transition:
+      background-color 0.15s,
+      text-decoration-color 0.15s;
+  }
+
+  .cmd-link:hover {
+    background: color-mix(in srgb, var(--ansi-green) 14%, transparent);
+    text-decoration-color: currentColor;
+  }
+
+  .chip {
+    --chip: var(--ansi-blue);
+    display: inline-flex;
+    align-items: center;
+    padding: 0.05em 1ch;
+    border: 1px solid color-mix(in srgb, var(--chip) 42%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--chip) 13%, transparent);
+    color: var(--term-fg);
+    white-space: nowrap;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
+  }
+
+  .chip:hover {
+    border-color: color-mix(in srgb, var(--chip) 80%, transparent);
+    background: color-mix(in srgb, var(--chip) 22%, transparent);
+  }
+
+  .kbd {
+    padding: 0 0.7ch;
+    border: 1px solid var(--term-line);
+    border-radius: 4px;
+    color: var(--ansi-white);
+    white-space: nowrap;
+  }
+
+  /* Project card: a box-drawn frame with the title sitting on the border. */
+  .card {
+    position: relative;
+    margin-top: 1.1em;
+    padding: 1.2em 2ch 1em;
+    border: 1px solid var(--term-line);
+    border-radius: 10px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--term-fg) 3%, transparent),
+      transparent 55%
+    );
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .card:hover {
+    border-color: color-mix(in srgb, var(--ansi-blue) 60%, transparent);
+    box-shadow: 0 14px 44px -22px color-mix(in srgb, var(--ansi-blue) 75%, transparent);
+  }
+
+  .card-legend {
+    position: absolute;
+    top: -0.8em;
+    left: 1.5ch;
+    padding-inline: 1ch;
+    background: var(--term-bg);
+    color: var(--term-fg);
+    font-weight: 700;
+  }
+
+  /* Experience timeline, laid out like `git log --graph`. */
+  .timeline-item {
+    --node: var(--ansi-magenta);
+    position: relative;
+    padding-bottom: 1.3em;
+    padding-left: 3ch;
+  }
+
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+    top: 0.48em;
+    left: 0;
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    background: var(--node);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--node) 25%, transparent);
+  }
+
+  .timeline-item::after {
+    content: "";
+    position: absolute;
+    top: 1.5em;
+    bottom: 0.1em;
+    left: calc(0.3em - 0.5px);
+    width: 1px;
+    background: var(--ansi-bright-black);
+  }
+
+  .timeline-item:last-child {
+    padding-bottom: 0;
+  }
+
+  .timeline-item:last-child::after {
+    background: linear-gradient(var(--ansi-bright-black), transparent);
+  }
+
+  .arrow {
+    display: inline-block;
+    width: 0.72em;
+    height: 0.72em;
+    vertical-align: -0.02em;
+  }
+
+  /* neofetch logo, a little larger than the 16 character cells it is traced from */
+  .logo {
+    flex: none;
+    width: 13ch;
+    height: auto;
+  }
+
+  @media (min-width: 640px) {
+    .logo {
+      width: 19ch;
+    }
+  }
+
+  /* ----------------------------------------------------------------------
+     Status bar and touch shortcuts
+     ---------------------------------------------------------------------- */
+
+  .statusbar {
+    --cell-h: 1.9em;
+    --arrow-w: 0.75em;
+    display: flex;
+    flex: none;
+    align-items: stretch;
+    height: var(--cell-h);
+    overflow: hidden;
+    background: var(--term-bar);
+    color: var(--term-muted);
+    font-size: 0.8em;
+    line-height: var(--cell-h);
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .seg-session {
+    background: var(--ansi-green);
+    color: var(--seg-ink);
+    font-weight: 700;
+  }
+
+  .seg-clock {
+    background: var(--ansi-blue);
+    color: var(--seg-ink);
+    font-weight: 700;
+  }
+
+  .seg-theme {
+    background: color-mix(in srgb, var(--term-fg) 14%, var(--term-bar));
+    color: var(--ansi-white);
+  }
+
+  .shortcut-row {
+    display: none;
+    flex: none;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    overflow-x: auto;
+    border-top: 1px solid var(--term-line);
+    scrollbar-width: none;
+  }
+
+  .shortcut-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (pointer: coarse), (max-width: 639px) {
+    .shortcut-row {
+      display: flex;
+    }
+  }
+
+  .shortcut {
+    flex: none;
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--term-line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--term-fg) 5%, transparent);
+    color: var(--ansi-green);
+    font-size: 13px;
+  }
+
+  .shortcut:active {
+    background: color-mix(in srgb, var(--ansi-green) 22%, transparent);
+  }
+
+  /* ----------------------------------------------------------------------
+     Plain résumé: hidden until asked for (#plain), or when JS is off
+     ---------------------------------------------------------------------- */
+
+  .plain {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow-y: auto;
+    padding: 2.5rem 1.25rem 4rem;
+    background: var(--page-bg);
+    color: var(--ansi-white);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .plain:target {
+    display: block;
+  }
+
+  .plain-title,
+  .plain h4,
+  .plain h5 {
+    color: var(--term-fg);
+    font-weight: 700;
+  }
+
+  .plain-title {
+    font-size: 1.7em;
+    line-height: 1.25;
+  }
+
+  .plain h3 {
+    margin-top: 2.2em;
+    margin-bottom: 0.7em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--term-line);
+    color: var(--ansi-blue);
+    font-size: 0.85em;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .plain h4,
+  .plain h5 {
+    margin-top: 1.2em;
+  }
+
+  .plain ul {
+    margin: 0.4em 0 0.4em 2ch;
+    list-style: disc;
+  }
+
+  .plain li::marker {
+    color: var(--ansi-bright-black);
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 60;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    background: var(--term-bg);
+    color: var(--term-fg);
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Motion
+   ------------------------------------------------------------------------ */
+
+@keyframes cursor-blink {
+  0%,
+  55% {
+    background: var(--term-fg);
+    color: var(--term-bg);
+  }
+  56%,
+  100% {
+    background: transparent;
+    color: inherit;
+  }
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes aurora-a {
+  to {
+    transform: translate3d(14vmax, 10vmax, 0) scale(1.15);
+  }
+}
+
+@keyframes aurora-b {
+  to {
+    transform: translate3d(-16vmax, -8vmax, 0) scale(0.9);
+  }
+}
+
+@keyframes aurora-c {
+  to {
+    transform: translate3d(-20vmax, -14vmax, 0) scale(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora,
+  .reveal > *,
+  .cursor-block[data-state="blink"] {
+    animation: none;
+  }
+}
