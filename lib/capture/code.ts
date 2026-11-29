@@ -1,34 +1,18 @@
-import type { ThemeId } from "../themes";
-
-const INCIDENT_SHARDS = ["refused", "unsaved", "readonly", "reported"] as const;
-
-/** One word printed by `theme <id>`, in challenge order. */
-export const PALETTE_LINE: Record<ThemeId, string> = {
-  ghostty: "default",
-  "tokyo-night": "night",
-  catppuccin: "mocha",
-  gruvbox: "retro",
-};
-
-/** The older commit `git log` names. The work tree does not contain its file. */
-export const OTHER_COMMIT = "91ab340";
-
 /**
- * One solved code per challenge. The trail never prints the photograph's code.
+ * One solved code per challenge. The trail never prints the photo challenge code.
  * The others are printed by the last command of that challenge.
  */
 export const CODES = {
-  photograph: "portrait-darkroom-negative-zh",
-  incident: INCIDENT_SHARDS.join("-"),
-  branch: "archive-not-head",
-  palette: ["default", "night", "mocha", "retro"].join("-"),
-  history: "planted-alias",
+  photo: "portrait-darkroom-negative-zh",
+  number: "+201114238267",
+  terminal: "https://github.com/ziadhamdyy/my_terminal",
+  nvim: "https://github.com/ziadhamdyy/nvim",
 } as const;
 
 export type ChallengeId = keyof typeof CODES;
 
-/** Photograph code. The image route still checks this and nothing else. */
-export const CAPTURE_CODE = CODES.photograph;
+/** Photo challenge code. The image route still checks this and nothing else. */
+export const CAPTURE_CODE = CODES.photo;
 
 /** Photograph served only when the request repeats the solved code. */
 export function captureImageUrl(): string {

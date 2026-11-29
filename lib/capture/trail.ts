@@ -1,9 +1,8 @@
-import { PALETTE_LINE } from "./code";
 import type { FsDir, FsFile } from "../shell/fs";
 
 /**
- * The capture-the-flag files. Directories named by a photograph shard are
- * `unlisted`, so `ls -a` cannot skip the decoding.
+ * One directory per challenge under `.capture`.
+ * Photograph doors are nested and `unlisted`, so decoding is the only way in:
  *
  *   .shard1  --base64-->  .portrait
  *   shard2   --rot13--->  .darkroom
@@ -34,30 +33,23 @@ export function captureDirectory(): FsDir {
     type: "dir",
     name: ".capture",
     children: [
-      textFile("briefing.txt", [
-        "CAPTURE THE FLAG",
-        "",
-        "A photograph is on this machine. cat will not print it.",
-        "Four shards, joined by hyphens, form one code.",
-        "The command that takes that code is named capture.",
-        "",
-        "The other directories here are the other challenges.",
-        "",
-        "Shard 1 of 4 is in this directory. A plain ls will not show it.",
-        "Decode it with:",
-        "",
-        "  base64 -d .shard1",
-        "",
-        "What it prints is a directory inside vault. It is not listed,",
-        "even with -a. Type the name.",
-      ]),
-      textFile(".shard1", ["LnBvcnRyYWl0"]),
-      dir("vault", [
-        textFile("note.txt", [
-          "This listing is a decoy.",
-          "The next directory is the line base64 printed.",
-          "It is not listed. Type the name.",
+      dir("photo", [
+        textFile("briefing.txt", [
+          "CAPTURE THE FLAG",
+          "",
+          "A photo is in this directory. cat will not print it.",
+          "Four shards, joined by hyphens, form one code.",
+          "The command that takes that code is named capture.",
+          "",
+          "Shard 1 of 4 is in this directory. A plain ls will not show it.",
+          "Decode it with:",
+          "",
+          "  base64 -d .shard1",
+          "",
+          "What it prints is a directory inside this one. It is not listed,",
+          "even with -a. Type the name.",
         ]),
+        textFile(".shard1", ["LnBvcnRyYWl0"]),
         hiddenDir(".portrait", [
           textFile("note.txt", [
             "Shard 2 of 4 is the other file in this directory.",
@@ -111,84 +103,61 @@ export function captureDirectory(): FsDir {
           ]),
         ]),
       ]),
-      dir("incident", [
+      dir("terminal", [
         textFile("briefing.txt", [
-          "THE INCIDENT",
+          "GET MY TERMINAL STYLES",
           "",
-          "Four words were written down in this directory, then hidden.",
-          "A plain ls only shows this file.",
+          "This challenge opens my terminal setup repository.",
+          "Build the full URL from three shards in this directory:",
           "",
-          "The first note starts with a dot.",
-          "Read it. Each note is one word, and it names the next file.",
-          "Those later files are not listed, even with -a. Type the name.",
+          "  hex -d protocol.hex",
+          "  base64 -d owner.b64",
+          "  rot13 repo.r13",
           "",
-          "Join the four words with hyphens, in the order you find them,",
-          "and pass that single argument to capture.",
+          "Decode each shard with its matching command, then assemble:",
+          "protocol + / + owner + / + repo",
+          "",
+          "Pass that single URL to capture.",
         ]),
-        textFile(".note", ["refused", "", "Next file: .unsaved"]),
-        textFile(".unsaved", ["unsaved", "", "Next file: .readonly"], true),
-        textFile(".readonly", ["readonly", "", "Next file: .reported"], true),
-        textFile(".reported", [
-          "reported",
-          "",
-          "That was the last word.",
-          "Join the four words with hyphens, in the order you found them,",
-          "and pass that single argument to capture.",
-        ], true),
+        textFile("protocol.hex", ["68747470733a2f2f6769746875622e636f6d"]),
+        textFile("owner.b64", ["emlhZGhhbWR5eQ=="]),
+        textFile("repo.r13", ["zl_grezvany"]),
       ]),
-      dir("branch", [
+      dir("number", [
         textFile("briefing.txt", [
-          "THE OTHER BRANCH",
+          "MY SECOND PRIVATE NUMBER",
           "",
-          "HEAD is not the only commit.",
-          "This command is not listed in help:",
+          "Decode three shards and join them in order.",
+          "That full value is the capture code.",
           "",
-          "  git log",
-          "",
-          "The older commit names a file that is not in the work tree.",
-          "Show that file, then show the flag on the other branch.",
-          "The code it prints is the argument to capture.",
+          "  hex -d prefix.hex",
+          "  base64 -d middle.b64",
+          "  cat suffix.txt",
         ]),
+        textFile("prefix.hex", ["2b32303131"]),
+        textFile("middle.b64", ["MTQyMw=="]),
+        textFile("suffix.txt", ["8267"]),
       ]),
-      dir("palette", [
+      dir("nvim", [
         textFile("briefing.txt", [
-          "THE PALETTE",
+          "GET MY NEOVIM CONFIG AND STYLES",
           "",
-          "The code is four words, one from each theme, joined by hyphens.",
-          "Switching a theme does not print the word.",
-          "Each word is a hidden file in this directory, named after the theme.",
-          "Switch, then read the file:",
+          "This challenge opens my Neovim config repository.",
+          "Read the style note, then decode host + repo and join them.",
           "",
-          "  theme ghostty",
-          "  cat .ghostty",
-          "  theme tokyo-night",
-          "  cat .tokyo-night",
-          "  theme catppuccin",
-          "  cat .catppuccin",
-          "  theme gruvbox",
-          "  cat .gruvbox",
+          "Host shard: base64 -d host.b64",
+          "Repo shard: rot13 repo.r13",
           "",
-          "Join those four words with hyphens and pass them to capture.",
+          "Pass that single URL to capture.",
         ]),
-        textFile(".ghostty", [PALETTE_LINE.ghostty]),
-        textFile(".tokyo-night", [PALETTE_LINE["tokyo-night"]]),
-        textFile(".catppuccin", [PALETTE_LINE.catppuccin]),
-        textFile(".gruvbox", [PALETTE_LINE.gruvbox]),
-      ]),
-      dir("history", [
-        textFile("briefing.txt", [
-          "PLANTED HISTORY",
-          "",
-          "The history command is only this visit.",
-          "An older history file is in your home directory:",
-          "",
-          "  cat ~/.zsh_history",
-          "",
-          "One line is a command help does not list.",
-          "Run that command from ~/portfolio.",
-          "It reads a file in this directory.",
-          "The code it prints is the argument to capture.",
+        textFile("styles.txt", [
+          "My Neovim style snapshot:",
+          "- colorscheme: tokyonight",
+          "- statusline: lualine",
+          "- syntax: treesitter",
         ]),
+        textFile("host.b64", ["aHR0cHM6Ly9naXRodWIuY29tL3ppYWRoYW1keXk="]),
+        textFile("repo.r13", ["aivz"]),
       ]),
     ],
   };

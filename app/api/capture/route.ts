@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { CAPTURE_CODE } from "@/lib/capture/code";
 
-/** The photograph. A wrong or missing code is the same answer as a missing file. */
+/** The photo. A wrong or missing code is the same answer as a missing file. */
 export async function GET(request: Request) {
   const key = new URL(request.url).searchParams.get("key");
   if (key !== CAPTURE_CODE) {

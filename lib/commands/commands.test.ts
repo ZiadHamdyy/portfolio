@@ -425,7 +425,8 @@ describe("easter eggs", () => {
 });
 
 describe("capture the flag", () => {
-  const portrait = `${REPO}/.capture/vault/.portrait`;
+  const photo = `${REPO}/.capture/photo`;
+  const portrait = `${photo}/.portrait`;
   const darkroom = `${portrait}/.darkroom`;
   const negative = `${darkroom}/.negative`;
 
@@ -439,29 +440,37 @@ describe("capture the flag", () => {
 
     expect(names("ls")).not.toContain(".capture");
     expect(names("ls -a")).toContain(".capture");
-    expect(names("ls -a .capture/vault")).not.toContain(".portrait");
+    expect(names("ls .capture")).toEqual([
+      "number",
+      "nvim",
+      "photo",
+      "terminal",
+    ]);
+    expect(names("ls -a .capture/photo")).toContain(".shard1");
+    expect(names("ls -a .capture/photo")).not.toContain(".portrait");
     expect(names("ls -a", portrait)).not.toContain(".darkroom");
     expect(names("ls", negative)).toEqual(["portrait.jpg", "riddle.txt"]);
-    expect(names("ls .capture/incident")).toEqual(["briefing.txt"]);
-    expect(names("ls -a .capture/incident")).toContain(".note");
-    expect(names("ls -a .capture/incident")).not.toContain(".unsaved");
-    expect(textOf(run("cat .capture/incident/.note").outputs)).toContain("refused");
-    expect(textOf(run("cat .capture/incident/.reported").outputs)).toContain("reported");
+    expect(names("ls .capture/terminal")).toEqual(["briefing.txt", "owner.b64", "protocol.hex", "repo.r13"]);
+    expect(names("ls .capture/number")).toEqual(["briefing.txt", "middle.b64", "prefix.hex", "suffix.txt"]);
+    expect(names("ls .capture/nvim")).toEqual(["briefing.txt", "host.b64", "repo.r13", "styles.txt"]);
     expect(names("ls -a")).not.toContain(".zshrc");
   });
 
   it("decodes each shard into the next unlisted directory", () => {
-    expect(textOf(run("base64 -d .capture/.shard1").outputs)).toBe(".portrait");
-    expect(run("cd .capture/vault/.portrait").effects).toEqual([{ type: "cd", path: portrait }]);
+    expect(textOf(run("base64 -d .capture/photo/.shard1").outputs)).toBe(".portrait");
+    expect(run("cd .capture/photo/.portrait").effects).toEqual([{ type: "cd", path: portrait }]);
     expect(textOf(run("rot13 shard2", { cwd: portrait }).outputs)).toBe(".darkroom");
     expect(textOf(run("hex -d shard3", { cwd: darkroom }).outputs)).toBe(".negative");
     expect(textOf(run("cat portrait.jpg", { cwd: negative }).outputs)).toContain("binary file");
   });
 
-  it("opens the photograph only for the joined code", () => {
+  it("opens the photo only for the joined code", () => {
     expect(run("capture portrait-darkroom-negative-zh").outputs).toEqual([{ kind: "capture" }]);
     expect(run("capture PORTRAIT-DARKROOM-NEGATIVE-ZH").exitCode).toBe(0);
-    expect(textOf(run("capture archive-not-head").outputs)).toBe("The vault is open.");
+    expect(textOf(run("capture https://github.com/ziadhamdyy/my_terminal").outputs)).toBe(
+      "The vault is open.",
+    );
+    expect(textOf(run("capture +201114238267").outputs)).toBe("The vault is open.");
     expect(textOf(run("capture wrong").outputs)).toBe("capture: that code does not open the vault.");
     expect(run("capture wrong").exitCode).toBe(1);
     expect(run("capture").exitCode).toBe(1);

@@ -21,24 +21,24 @@ describe("parseChallenge", () => {
       JSON.stringify({
         signedIds: ["incident"],
         trails: {
-          photograph: [entry],
+          photo: [entry],
           incident: [{ ...entry, id: 2, input: "sudo ls", outputs: [{ kind: "text", lines: ["nope"] }] }],
           broken: [{ id: 3, cwd: "/tmp", status: 0, input: "nope", outputs: [{ kind: "ls", groups: [{}] }] }],
         },
       }),
     );
     expect(saved.signedIds).toEqual(["incident"]);
-    expect(saved.trails.photograph?.map((item) => item.input)).toEqual(["ls -a"]);
+    expect(saved.trails.photo?.map((item) => item.input)).toEqual(["ls -a"]);
     expect(saved.trails.incident?.map((item) => item.input)).toEqual(["sudo ls"]);
     expect(saved.trails.broken).toEqual([]);
   });
 
   it("copies an old shared log onto every challenge", () => {
     const saved = parseChallenge(JSON.stringify({ signed: true, trail: [entry, { id: 2 }] }));
-    expect(saved.signedIds).toEqual(["photograph"]);
+    expect(saved.signedIds).toEqual(["photo"]);
     expect(saved.legacyTrail.map((item) => item.input)).toEqual(["ls -a"]);
-    expect(trailsForChallenges(saved, ["photograph", "incident"]).photograph).toEqual(saved.legacyTrail);
-    expect(trailsForChallenges(saved, ["photograph", "incident"]).incident).toEqual(saved.legacyTrail);
+    expect(trailsForChallenges(saved, ["photo", "terminal"]).photo).toEqual(saved.legacyTrail);
+    expect(trailsForChallenges(saved, ["photo", "terminal"]).terminal).toEqual(saved.legacyTrail);
   });
 
   it("keeps a list of signed challenge ids and drops anything else", () => {

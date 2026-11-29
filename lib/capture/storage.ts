@@ -65,13 +65,13 @@ function parseTrails(value: unknown): Record<string, Entry[]> {
   return trails;
 }
 
-/** Older saves stored one boolean, from when the photograph was the only challenge. */
+/** Older saves stored one boolean, from when the photo challenge was the only challenge. */
 function signedIdsFrom(record: { signed?: unknown; signedIds?: unknown }): string[] {
   if (Array.isArray(record.signedIds)) {
     const ids = record.signedIds.filter((id): id is string => typeof id === "string" && id.length > 0);
     return [...new Set(ids)];
   }
-  return record.signed === true ? ["photograph"] : [];
+  return record.signed === true ? ["photo"] : [];
 }
 
 function isEntry(value: unknown): value is Entry {

@@ -1,4 +1,4 @@
-import { challengeForCode, CODES, decodeBase64, decodeHex, OTHER_COMMIT, rot13 } from "./code";
+import { challengeForCode, decodeBase64, decodeHex, rot13 } from "./code";
 import { gitEasterEgg } from "../commands/eggs";
 import { errorText, fail, ok } from "../commands/result";
 import type { Command, CommandResult } from "../commands/types";
@@ -26,6 +26,8 @@ const OTHER_NOTE = [
   "",
   "  git show archive:.flag",
 ];
+const OTHER_COMMIT = "91ab340";
+const OTHER_FLAG = "archive-not-head";
 
 export const captureCommands: Command[] = [
   {
@@ -82,7 +84,7 @@ export const captureCommands: Command[] = [
       const code = args.join(" ").trim().toLowerCase();
       const challenge = challengeForCode(code);
       if (!challenge) return fail("capture: that code does not open the vault.");
-      if (challenge === "photograph") return ok({ kind: "capture" });
+      if (challenge === "photo") return ok({ kind: "capture" });
       return ok({ kind: "text", lines: ["The vault is open."] });
     },
   },
@@ -109,7 +111,7 @@ export const captureCommands: Command[] = [
         if (args[1] === `${OTHER_COMMIT}:notes/other.md`) {
           return ok({ kind: "text", lines: OTHER_NOTE });
         }
-        if (args[1] === "archive:.flag") return ok({ kind: "text", lines: [CODES.branch] });
+        if (args[1] === "archive:.flag") return ok({ kind: "text", lines: [OTHER_FLAG] });
         return fail(`git: path '${args[1]}' does not exist in that tree`);
       }
       const egg = gitEasterEgg(args);

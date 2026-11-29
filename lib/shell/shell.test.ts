@@ -168,17 +168,17 @@ describe("sessionReducer", () => {
       type: "commit",
       input: "help",
       result: ok,
-      challengeId: "photograph",
+      challengeId: "photo",
     });
     state = sessionReducer(state, {
       type: "commit",
       input: "clear",
       result: { ...ok, effects: [{ type: "clear" }] },
-      challengeId: "photograph",
+      challengeId: "photo",
     });
     expect(state.entries).toEqual([]);
     expect(state.history).toEqual(["help", "clear"]);
-    expect(state.trails.photograph?.map((entry) => entry.input)).toEqual(["help", "clear"]);
+    expect(state.trails.photo?.map((entry) => entry.input)).toEqual(["help", "clear"]);
   });
 
   it("ctrl+l clears the screen and keeps the challenge trail", () => {
@@ -186,11 +186,11 @@ describe("sessionReducer", () => {
       type: "commit",
       input: "ls -a",
       result: ok,
-      challengeId: "photograph",
+      challengeId: "photo",
     });
     state = sessionReducer(state, { type: "clear" });
     expect(state.entries).toEqual([]);
-    expect(state.trails.photograph?.map((entry) => entry.input)).toEqual(["ls -a"]);
+    expect(state.trails.photo?.map((entry) => entry.input)).toEqual(["ls -a"]);
   });
 
   it("reset-challenge forgets only that challenge and returns home", () => {
@@ -198,7 +198,7 @@ describe("sessionReducer", () => {
       type: "commit",
       input: "cd projects",
       result: { ...ok, effects: [{ type: "cd", path: `${REPO}/projects` }] },
-      challengeId: "photograph",
+      challengeId: "photo",
     });
     state = sessionReducer(state, {
       type: "commit",
@@ -206,8 +206,8 @@ describe("sessionReducer", () => {
       result: ok,
       challengeId: "incident",
     });
-    state = sessionReducer(state, { type: "reset-challenge", id: "photograph" });
-    expect(state.trails.photograph).toEqual([]);
+    state = sessionReducer(state, { type: "reset-challenge", id: "photo" });
+    expect(state.trails.photo).toEqual([]);
     expect(state.trails.incident?.map((entry) => entry.input)).toEqual(["ls"]);
     expect(state.entries).toHaveLength(2);
     expect(state.cwd).toBe(REPO);

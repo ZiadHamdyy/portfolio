@@ -37,135 +37,170 @@ describe("give up", () => {
   });
 });
 
-describe("photograph progress", () => {
+describe("photo progress", () => {
   it("gives a plain listing no steps", () => {
-    expect(done("photograph", ["ls"])).toEqual([]);
+    expect(done("photo", ["ls"])).toEqual([]);
   });
 
   it("checks a step only after the command that achieves it", () => {
-    expect(done("photograph", ["ls -a"])).toEqual(["found"]);
-    expect(done("photograph", ["ls -a", "cat .capture/briefing.txt"])).toEqual(["found", "briefing"]);
-    expect(done("photograph", ["base64 -d .capture/.shard1"])).toEqual(["found", "shard1"]);
-    expect(done("photograph", ["cd .capture/vault/.portrait"])).toEqual(["found", "door1"]);
-    expect(done("photograph", ["cd .capture/vault/.portrait", "rot13 shard2"])).toEqual([
+    expect(done("photo", ["ls -a"])).toEqual(["found"]);
+    expect(done("photo", ["cd .capture/photo"])).toEqual(["found", "enter"]);
+    expect(done("photo", ["ls -a", "cd .capture/photo", "cat briefing.txt"])).toEqual([
       "found",
+      "enter",
+      "briefing",
+    ]);
+    expect(done("photo", ["cd .capture/photo", "base64 -d .shard1"])).toEqual([
+      "found",
+      "enter",
+      "shard1",
+    ]);
+    expect(done("photo", ["cd .capture/photo/.portrait"])).toEqual(["found", "enter", "door1"]);
+    expect(done("photo", ["cd .capture/photo/.portrait", "rot13 shard2"])).toEqual([
+      "found",
+      "enter",
       "door1",
       "shard2",
     ]);
-    expect(done("photograph", ["cd .capture/vault/.portrait", "rot13 shard2", "cd .darkroom"])).toContain(
-      "door2",
-    );
-    expect(done("photograph", ["cd .capture/vault/.portrait/.darkroom", "hex -d shard3"])).toEqual([
+    expect(
+      done("photo", ["cd .capture/photo/.portrait", "rot13 shard2", "cd .darkroom"]),
+    ).toContain("door2");
+    expect(done("photo", ["cd .capture/photo/.portrait/.darkroom", "hex -d shard3"])).toEqual([
       "found",
+      "enter",
       "door1",
       "door2",
       "shard3",
     ]);
-    expect(done("photograph", ["cd .capture/vault/.portrait/.darkroom/.negative"])).toContain("file");
+    expect(done("photo", ["cd .capture/photo/.portrait/.darkroom/.negative"])).toContain(
+      "file",
+    );
   });
 
   it("opens the vault only for the right code, and the signature is the last step", () => {
-    expect(done("photograph", ["capture wrong"])).not.toContain("vault");
-    expect(done("photograph", ["capture portrait-darkroom-negative-zh"])).toContain("vault");
-    expect(done("photograph", ["capture portrait-darkroom-negative-zh"])).not.toContain("signed");
-    expect(done("photograph", ["capture portrait-darkroom-negative-zh"], true)).toContain("signed");
-    expect(done("photograph", ["ls"], true)).not.toContain("signed");
-    expect(done("photograph", ["capture refused-unsaved-readonly-reported"])).not.toContain("vault");
+    expect(done("photo", ["capture wrong"])).not.toContain("vault");
+    expect(done("photo", ["capture portrait-darkroom-negative-zh"])).toContain("vault");
+    expect(done("photo", ["capture portrait-darkroom-negative-zh"])).not.toContain("signed");
+    expect(done("photo", ["capture portrait-darkroom-negative-zh"], true)).toContain("signed");
+    expect(done("photo", ["ls"], true)).not.toContain("signed");
+    expect(done("photo", ["capture https://github.com/ziadhamdyy/my_terminal"])).not.toContain(
+      "vault",
+    );
   });
 
   it("survives clear and disappears when that challenge is reset", () => {
-    let state = play("photograph", ["ls -a", "cat .capture/briefing.txt"]);
-    state = play("incident", ["cat .capture/incident/briefing.txt"], state);
+    let state = play("photo", ["ls -a", "cd .capture/photo", "cat briefing.txt"]);
+    state = play("terminal", ["cd ~/portfolio/.capture/terminal", "cat briefing.txt"], state);
     state = sessionReducer(state, {
       type: "commit",
       input: "clear",
       result: { outputs: [], exitCode: 0, effects: [{ type: "clear" }] },
-      challengeId: "photograph",
+      challengeId: "photo",
     });
     expect(state.entries).toEqual([]);
     expect(
-      challengeProgress("photograph", state.trails.photograph ?? [], false)
+      challengeProgress("photo", state.trails.photo ?? [], false)
         .filter((step) => step.done)
         .map((step) => step.id),
-    ).toEqual(["found", "briefing"]);
+    ).toEqual(["found", "enter", "briefing"]);
 
-    state = sessionReducer(state, { type: "reset-challenge", id: "photograph" });
+    state = sessionReducer(state, { type: "reset-challenge", id: "photo" });
     expect(state.cwd).toBe(REPO);
     expect(
-      challengeProgress("photograph", state.trails.photograph ?? [], true).every((step) => !step.done),
+      challengeProgress("photo", state.trails.photo ?? [], true).every((step) => !step.done),
     ).toBe(true);
     expect(
-      challengeProgress("incident", state.trails.incident ?? [], false)
+      challengeProgress("terminal", state.trails.terminal ?? [], false)
         .filter((step) => step.done)
         .map((step) => step.id),
-    ).toEqual(["briefing"]);
+    ).toEqual(["found", "enter", "briefing"]);
   });
 });
 
-describe("incident progress", () => {
+describe("terminal styles progress", () => {
   const solved = [
-    "cat .capture/incident/briefing.txt",
-    "cat .capture/incident/.note",
-    "cat .capture/incident/.unsaved",
-    "cat .capture/incident/.readonly",
-    "cat .capture/incident/.reported",
-    "capture refused-unsaved-readonly-reported",
+    "ls -a",
+    "cd .capture/terminal",
+    "cat briefing.txt",
+    "hex -d protocol.hex",
+    "base64 -d owner.b64",
+    "rot13 repo.r13",
+    "capture https://github.com/ziadhamdyy/my_terminal",
   ];
 
-  it("ticks each word only after that note is read", () => {
-    expect(done("incident", ["sudo ls", "npx ziad-create-auth"])).toEqual([]);
-    expect(done("incident", ["cat .capture/incident/briefing.txt"])).toEqual(["briefing"]);
-    expect(done("incident", solved.slice(0, 2))).toEqual(["briefing", "first"]);
-    expect(done("incident", solved.slice(0, 5))).toEqual([
+  it("ticks each shard only after the matching decode command", () => {
+    expect(done("terminal", ["cd .capture/terminal", "cat briefing.txt"])).toEqual([
+      "found",
+      "enter",
       "briefing",
-      "first",
-      "second",
-      "third",
-      "fourth",
     ]);
-    expect(done("incident", solved)).toContain("vault");
-    expect(done("incident", solved)).not.toContain("signed");
-    expect(done("incident", solved, true)).toContain("signed");
-    expect(done("incident", ["capture wrong"])).not.toContain("vault");
-  });
-});
-
-describe("branch progress", () => {
-  it("follows git log into the commit that is not in the work tree", () => {
-    expect(done("branch", ["cd ~", "git log"])).not.toContain("log");
-    expect(done("branch", ["cat .capture/branch/briefing.txt", "git log"])).toEqual(["briefing", "log"]);
-    expect(done("branch", ["git show 91ab340:notes/other.md"])).toEqual(["show"]);
-    expect(done("branch", ["git show archive:.flag"])).toEqual(["flag"]);
-    expect(done("branch", ["git show archive:.flag", "capture archive-not-head"])).toEqual(["flag", "vault"]);
-    expect(done("branch", ["capture wrong"])).not.toContain("vault");
-    expect(done("branch", ["capture archive-not-head"], true)).toEqual(["vault", "signed"]);
-  });
-});
-
-describe("palette progress", () => {
-  it("counts a theme only after it is switched to", () => {
-    expect(done("palette", ["theme"])).toEqual([]);
-    expect(done("palette", ["cat .capture/palette/briefing.txt", "theme ghostty"])).toEqual([
+    expect(done("terminal", solved.slice(0, 4))).toEqual(["found", "enter", "briefing", "protocol"]);
+    expect(done("terminal", solved.slice(0, 6))).toEqual([
+      "found",
+      "enter",
       "briefing",
-      "ghostty",
+      "protocol",
+      "owner",
+      "repo",
     ]);
-    expect(
-      done("palette", ["theme ghostty", "theme tokyo-night", "theme catppuccin", "theme gruvbox"]),
-    ).toEqual(["ghostty", "tokyo", "catppuccin", "gruvbox"]);
-    expect(done("palette", ["capture default-night-mocha-retro"])).toEqual(["vault"]);
-    expect(done("palette", ["capture wrong"])).not.toContain("vault");
-    expect(done("palette", ["capture default-night-mocha-retro"], true)).toContain("signed");
+    expect(done("terminal", solved)).toContain("vault");
+    expect(done("terminal", solved)).not.toContain("signed");
+    expect(done("terminal", solved, true)).toContain("signed");
+    expect(done("terminal", ["capture wrong"])).not.toContain("vault");
   });
 });
 
-describe("planted history progress", () => {
-  it("reads the old history file, then the shell file it names", () => {
-    expect(done("history", ["cat .capture/history/briefing.txt"])).toEqual(["briefing"]);
-    expect(done("history", ["cat ~/.zsh_history"])).toEqual(["planted"]);
-    expect(done("history", ["source .zshrc"])).toEqual(["recovered"]);
-    expect(done("history", ["cat .zshrc"])).toEqual(["recovered"]);
-    expect(done("history", ["source .zshrc", "capture planted-alias"])).toEqual(["recovered", "vault"]);
-    expect(done("history", ["capture wrong"])).not.toContain("vault");
-    expect(done("history", ["capture planted-alias"], true)).toEqual(["vault", "signed"]);
+describe("second private number progress", () => {
+  const solved = [
+    "ls -a",
+    "cd .capture/number",
+    "cat briefing.txt",
+    "hex -d prefix.hex",
+    "base64 -d middle.b64",
+    "cat suffix.txt",
+    "capture +201114238267",
+  ];
+
+  it("reveals and captures the phone number shards in order", () => {
+    expect(done("number", ["cd .capture/number", "cat briefing.txt"])).toEqual([
+      "found",
+      "enter",
+      "briefing",
+    ]);
+    expect(done("number", solved.slice(0, 4))).toEqual(["found", "enter", "briefing", "prefix"]);
+    expect(done("number", solved.slice(0, 6))).toEqual([
+      "found",
+      "enter",
+      "briefing",
+      "prefix",
+      "middle",
+      "suffix",
+    ]);
+    expect(done("number", solved)).toContain("vault");
+    expect(done("number", solved, true)).toContain("signed");
+    expect(done("number", ["capture wrong"])).not.toContain("vault");
+  });
+});
+
+describe("neovim config progress", () => {
+  it("tracks style, host, repo, and final URL capture", () => {
+    expect(done("nvim", ["cd .capture/nvim", "cat briefing.txt"])).toEqual([
+      "found",
+      "enter",
+      "briefing",
+    ]);
+    expect(done("nvim", ["cd .capture/nvim", "cat styles.txt"])).toEqual(["found", "enter", "styles"]);
+    expect(done("nvim", ["cd .capture/nvim", "base64 -d host.b64"])).toEqual([
+      "found",
+      "enter",
+      "host",
+    ]);
+    expect(done("nvim", ["cd .capture/nvim", "rot13 repo.r13"])).toEqual(["found", "enter", "repo"]);
+    expect(done("nvim", ["capture https://github.com/ziadhamdyy/nvim"])).toEqual(["vault"]);
+    expect(done("nvim", ["capture wrong"])).not.toContain("vault");
+    expect(done("nvim", ["capture https://github.com/ziadhamdyy/nvim"], true)).toEqual([
+      "vault",
+      "signed",
+    ]);
   });
 });

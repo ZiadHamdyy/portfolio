@@ -1,7 +1,6 @@
-import { CODES, OTHER_COMMIT, type ChallengeId } from "./code";
+import { CODES, type ChallengeId } from "./code";
 import { resolvePath } from "../shell/fs";
 import type { Entry } from "../shell/session";
-import { tokenize } from "../shell/tokenize";
 
 export interface ChallengeStep {
   id: string;
@@ -32,113 +31,108 @@ const finish: ChallengeStep[] = [
  */
 export const challenges: Challenge[] = [
   {
-    id: "photograph",
-    title: "The photograph",
+    id: "photo",
+    title: "Get my photo",
     summary: "A file on this machine is not linked from the page.",
     steps: [
       { id: "found", label: "Find .capture" },
+      { id: "enter", label: "Enter photo" },
       { id: "briefing", label: "Read briefing.txt" },
-      { id: "shard1", label: "Decode .shard1 with base64" },
+      { id: "shard1", label: "Decode .shard1" },
       { id: "door1", label: "Enter .portrait" },
-      { id: "shard2", label: "Decode shard2 with rot13" },
+      { id: "shard2", label: "Decode shard2" },
       { id: "door2", label: "Enter .darkroom" },
-      { id: "shard3", label: "Decode shard3 with hex" },
+      { id: "shard3", label: "Decode shard3" },
       { id: "file", label: "Enter .negative" },
-      { id: "vault", label: "Open the photograph" },
+      { id: "vault", label: "Capture the photo" },
       { id: "signed", label: "Sign the certificate" },
     ],
     solution: [
       "ls -a",
-      "cat .capture/briefing.txt",
-      "base64 -d .capture/.shard1",
-      "cd .capture/vault/.portrait",
+      "cd .capture/photo",
+      "cat briefing.txt",
+      "base64 -d .shard1",
+      "cd .capture/photo/.portrait",
       "rot13 shard2",
       "cd .darkroom",
       "hex -d shard3",
       "cd .negative",
-      `capture ${CODES.photograph}`,
+      `capture ${CODES.photo}`,
       "",
     ],
   },
   {
-    id: "incident",
-    title: "The incident",
-    summary: "Four words were written down, then hidden.",
+    id: "number",
+    title: "Reveal my second private number",
+    summary: "Decode shards to recover my second private number.",
     steps: [
+      { id: "found", label: "Find .capture" },
+      { id: "enter", label: "Enter number" },
       { id: "briefing", label: "Read briefing.txt" },
-      { id: "first", label: "Find the first word" },
-      { id: "second", label: "Find the second word" },
-      { id: "third", label: "Find the third word" },
-      { id: "fourth", label: "Find the fourth word" },
-      ...finish,
+      { id: "prefix", label: "Decode prefix.hex" },
+      { id: "middle", label: "Decode middle.b64" },
+      { id: "suffix", label: "Read suffix.txt" },
+      { id: "vault", label: "Capture the number" },
+      { id: "signed", label: "Sign the certificate" },
     ],
     solution: [
-      "cat .capture/incident/briefing.txt",
-      "cat .capture/incident/.note",
-      "cat .capture/incident/.unsaved",
-      "cat .capture/incident/.readonly",
-      "cat .capture/incident/.reported",
-      `capture ${CODES.incident}`,
+      "ls -a",
+      "cd .capture/number",
+      "cat briefing.txt",
+      "hex -d prefix.hex",
+      "base64 -d middle.b64",
+      "cat suffix.txt",
+      `capture ${CODES.number}`,
       "",
     ],
   },
   {
-    id: "branch",
-    title: "The other branch",
-    summary: "HEAD is not the only commit.",
+    id: "terminal",
+    title: "Get my terminal styles",
+    summary: "Recover the repo URL for my terminal setup.",
     steps: [
+      { id: "found", label: "Find .capture" },
+      { id: "enter", label: "Enter terminal" },
       { id: "briefing", label: "Read briefing.txt" },
-      { id: "log", label: "Run git log" },
-      { id: "show", label: "Show notes/other.md" },
-      { id: "flag", label: "Show archive:.flag" },
-      ...finish,
+      { id: "protocol", label: "Decode protocol.hex" },
+      { id: "owner", label: "Decode owner.b64" },
+      { id: "repo", label: "Decode repo.r13" },
+      { id: "vault", label: "Capture terminal styles repo" },
+      { id: "signed", label: "Sign the certificate" },
     ],
     solution: [
-      "cat .capture/branch/briefing.txt",
-      "git log",
-      `git show ${OTHER_COMMIT}:notes/other.md`,
-      "git show archive:.flag",
-      `capture ${CODES.branch}`,
+      "ls -a",
+      "cd .capture/terminal",
+      "cat briefing.txt",
+      "hex -d protocol.hex",
+      "base64 -d owner.b64",
+      "rot13 repo.r13",
+      `capture ${CODES.terminal}`,
       "",
     ],
   },
   {
-    id: "palette",
-    title: "The palette",
-    summary: "The code is split across the four themes.",
+    id: "nvim",
+    title: "Get my Neovim config and styles",
+    summary: "Recover the repo URL for my Neovim setup.",
     steps: [
+      { id: "found", label: "Find .capture" },
+      { id: "enter", label: "Enter nvim" },
       { id: "briefing", label: "Read briefing.txt" },
-      { id: "ghostty", label: "Switch to ghostty" },
-      { id: "tokyo", label: "Switch to tokyo-night" },
-      { id: "catppuccin", label: "Switch to catppuccin" },
-      { id: "gruvbox", label: "Switch to gruvbox" },
-      ...finish,
+      { id: "styles", label: "Read styles.txt" },
+      { id: "host", label: "Decode host.b64" },
+      { id: "repo", label: "Decode repo.r13" },
+      { id: "vault", label: "Capture Neovim config repo" },
+      { id: "signed", label: "Sign the certificate" },
     ],
     solution: [
-      "cat .capture/palette/briefing.txt",
-      "theme ghostty",
-      "theme tokyo-night",
-      "theme catppuccin",
-      "theme gruvbox",
-      `capture ${CODES.palette}`,
-      "",
-    ],
-  },
-  {
-    id: "history",
-    title: "Planted history",
-    summary: "The history command is only this visit.",
-    steps: [
-      { id: "briefing", label: "Read briefing.txt" },
-      { id: "planted", label: "Read ~/.zsh_history" },
-      { id: "recovered", label: "Read .zshrc" },
-      ...finish,
-    ],
-    solution: [
-      "cat .capture/history/briefing.txt",
-      "cat ~/.zsh_history",
-      "source .zshrc",
-      `capture ${CODES.history}`,
+      "ls -a",
+      "cd .capture/nvim",
+      "cat briefing.txt",
+      "cat styles.txt",
+      "base64 -d host.b64",
+      "rot13 repo.r13",
+      `capture ${CODES.nvim}`,
       "",
     ],
   },
@@ -175,14 +169,6 @@ function sawFrom(entries: Entry[], commands: string[], line: string): boolean {
   );
 }
 
-function sawFromIncludes(entries: Entry[], commands: string[], fragment: string): boolean {
-  return entries.some(
-    (entry) =>
-      commands.includes(head(entry.input)) &&
-      textLines(entry).some((item) => item.includes(fragment)),
-  );
-}
-
 function listed(entry: Entry, name: string): boolean {
   return entry.outputs.some(
     (output) =>
@@ -208,17 +194,18 @@ function printed(entries: Entry[], command: string, line: string): boolean {
   return sawFrom(entries, [command], line);
 }
 
+function ranOnFile(entries: Entry[], command: string, fragment: string): boolean {
+  return entries.some(
+    (entry) => head(entry.input) === command && entry.input.includes(fragment) && !failed(entry),
+  );
+}
+
 function opened(entries: Entry[], code: string): boolean {
   return entries.some((entry) => {
     if (failed(entry)) return false;
-    const words = tokenize(entry.input).filter((token) => token.kind === "word");
-    if (words[0]?.value.toLowerCase() !== "capture") return false;
-    const given = words
-      .slice(1)
-      .map((token) => token.value)
-      .join(" ")
-      .trim()
-      .toLowerCase();
+    const match = entry.input.trim().match(/^capture\s+(.+)$/i);
+    if (!match) return false;
+    const given = match[1].trim().toLowerCase();
     return given === code;
   });
 }
@@ -228,16 +215,12 @@ function solved(entries: Entry[], code: string, signed: boolean): { vault: boole
   return { vault, signed: signed && vault };
 }
 
-function photographDone(entries: Entry[], signed: boolean): Record<string, boolean> {
-  const found = entries.some(
-    (entry) =>
-      listed(entry, ".capture") ||
-      entry.cwd.includes("/.capture") ||
-      (!failed(entry) && entry.input.includes(".capture")),
-  );
+function photoDone(entries: Entry[], signed: boolean): Record<string, boolean> {
+  const found = foundCapture(entries);
 
   return {
     found,
+    enter: entries.some((entry) => entered(entry, "photo")),
     briefing: sawLine(entries, "CAPTURE THE FLAG"),
     shard1: printed(entries, "base64", ".portrait"),
     door1: entries.some((entry) => entered(entry, ".portrait")),
@@ -245,65 +228,61 @@ function photographDone(entries: Entry[], signed: boolean): Record<string, boole
     door2: entries.some((entry) => entered(entry, ".darkroom")),
     shard3: printed(entries, "hex", ".negative"),
     file: entries.some((entry) => entered(entry, ".negative")),
-    ...solved(entries, CODES.photograph, signed),
+    ...solved(entries, CODES.photo, signed),
   };
 }
 
-function incidentDone(entries: Entry[], signed: boolean): Record<string, boolean> {
-  return {
-    briefing: sawLine(entries, "THE INCIDENT"),
-    first: sawLine(entries, "refused"),
-    second: sawLine(entries, "unsaved"),
-    third: sawLine(entries, "readonly"),
-    fourth: sawLine(entries, "reported"),
-    ...solved(entries, CODES.incident, signed),
-  };
-}
-
-function branchDone(entries: Entry[], signed: boolean): Record<string, boolean> {
-  return {
-    briefing: sawLine(entries, "THE OTHER BRANCH"),
-    log: sawFromIncludes(entries, ["git"], "(HEAD -> main)"),
-    show: sawFrom(entries, ["git"], "The other branch is named archive."),
-    flag: sawFrom(entries, ["git"], CODES.branch),
-    ...solved(entries, CODES.branch, signed),
-  };
-}
-
-function switched(entries: Entry[], theme: string): boolean {
-  return entries.some(
+function foundCapture(entries: Entry[]): boolean {
+  const found = entries.some(
     (entry) =>
-      head(entry.input) === "theme" &&
-      entry.outputs.some((output) => output.kind === "theme-set" && output.theme === theme),
+      listed(entry, ".capture") ||
+      entry.cwd.includes("/.capture") ||
+      (!failed(entry) && entry.input.includes(".capture")),
   );
+  return found;
 }
 
-function paletteDone(entries: Entry[], signed: boolean): Record<string, boolean> {
+function terminalDone(entries: Entry[], signed: boolean): Record<string, boolean> {
   return {
-    briefing: sawLine(entries, "THE PALETTE"),
-    ghostty: switched(entries, "ghostty"),
-    tokyo: switched(entries, "tokyo-night"),
-    catppuccin: switched(entries, "catppuccin"),
-    gruvbox: switched(entries, "gruvbox"),
-    ...solved(entries, CODES.palette, signed),
+    found: foundCapture(entries),
+    enter: entries.some((entry) => entered(entry, "terminal")),
+    briefing: sawLine(entries, "GET MY TERMINAL STYLES"),
+    protocol: ranOnFile(entries, "hex", "protocol.hex"),
+    owner: ranOnFile(entries, "base64", "owner.b64"),
+    repo: ranOnFile(entries, "rot13", "repo.r13"),
+    ...solved(entries, CODES.terminal, signed),
   };
 }
 
-function historyDone(entries: Entry[], signed: boolean): Record<string, boolean> {
+function numberDone(entries: Entry[], signed: boolean): Record<string, boolean> {
   return {
-    briefing: sawLine(entries, "PLANTED HISTORY"),
-    planted: sawLine(entries, "source .zshrc"),
-    recovered: sawFrom(entries, ["source", "cat"], CODES.history),
-    ...solved(entries, CODES.history, signed),
+    found: foundCapture(entries),
+    enter: entries.some((entry) => entered(entry, "number")),
+    briefing: sawLine(entries, "MY SECOND PRIVATE NUMBER"),
+    prefix: ranOnFile(entries, "hex", "prefix.hex"),
+    middle: ranOnFile(entries, "base64", "middle.b64"),
+    suffix: ranOnFile(entries, "cat", "suffix.txt"),
+    ...solved(entries, CODES.number, signed),
+  };
+}
+
+function nvimDone(entries: Entry[], signed: boolean): Record<string, boolean> {
+  return {
+    found: foundCapture(entries),
+    enter: entries.some((entry) => entered(entry, "nvim")),
+    briefing: sawLine(entries, "GET MY NEOVIM CONFIG AND STYLES"),
+    styles: sawLine(entries, "My Neovim style snapshot:"),
+    host: printed(entries, "base64", "https://github.com/ziadhamdyy"),
+    repo: printed(entries, "rot13", "nvim"),
+    ...solved(entries, CODES.nvim, signed),
   };
 }
 
 const doneFor: Record<string, (entries: Entry[], signed: boolean) => Record<string, boolean>> = {
-  photograph: photographDone,
-  incident: incidentDone,
-  branch: branchDone,
-  palette: paletteDone,
-  history: historyDone,
+  photo: photoDone,
+  number: numberDone,
+  terminal: terminalDone,
+  nvim: nvimDone,
 };
 
 /** Which steps of a challenge the session has actually completed. */
