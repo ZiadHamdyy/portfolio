@@ -73,6 +73,7 @@ describe("registry", () => {
       ":q",
       "ssh",
       "docker",
+      "curl",
     ]) {
       expect(findCommand(hidden), hidden).toBeDefined();
       expect(completableNames).not.toContain(hidden);
@@ -394,6 +395,12 @@ describe("easter eggs", () => {
     expect(textOf(run("docker compose up").outputs)).toContain("no compose file");
     expect(run("docker run hello-world").exitCode).toBe(1);
     expect(textOf(run("docker run hello-world").outputs)).toContain("no daemon");
+  });
+
+  it("answers curl without network access", () => {
+    expect(run("curl").exitCode).toBe(1);
+    expect(textOf(run("curl https://example.com").outputs)).toContain("outbound HTTP is blocked");
+    expect(textOf(run("curl https://github.com/ZiadHamdyy").outputs)).toContain("open github");
   });
 
   it("keeps git status, commit and push out of the challenge", () => {

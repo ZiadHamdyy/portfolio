@@ -161,6 +161,34 @@ export const easterEggs: Command[] = [
       return fail("docker: this shell has no daemon.");
     },
   },
+  {
+    name: "curl",
+    args: "<url>",
+    description: "fetch a url",
+    category: "shell",
+    hidden: true,
+    run: ({ args }) => {
+      const target = args[0];
+      if (!target) return fail("usage: curl <url>");
+      const normalized = target.toLowerCase();
+      if (normalized.includes("github.com")) {
+        return {
+          exitCode: 1,
+          outputs: [
+            errorText("curl: outbound HTTP is blocked in this tab."),
+            { kind: "text", tone: "muted", rich: true, lines: ["try `open github`"] },
+          ],
+        };
+      }
+      return {
+        exitCode: 1,
+        outputs: [
+          errorText("curl: outbound HTTP is blocked in this tab."),
+          { kind: "text", tone: "muted", lines: ["This shell cannot reach external URLs."] },
+        ],
+      };
+    },
+  },
 ];
 
 /**

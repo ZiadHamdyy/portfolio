@@ -104,6 +104,26 @@ Any other subcommand, such as `docker run hello-world`:
 docker: this shell has no daemon.
 ```
 
+## curl
+
+`curl` with no URL prints `usage: curl <url>`.
+
+Any URL is refused because this terminal has no outbound HTTP. Example:
+
+```text
+curl: outbound HTTP is blocked in this tab.
+This shell cannot reach external URLs.
+```
+
+A GitHub URL adds a pointer:
+
+```text
+curl: outbound HTTP is blocked in this tab.
+try open github
+```
+
+`open github` is clickable.
+
 ## git
 
 These three work only inside the repo, where the prompt shows the branch. From `~` they print `fatal: not a git repository`.
